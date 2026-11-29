@@ -1,0 +1,64 @@
+{
+  "rule": {
+    "id": "CKV_AZURE_59",
+    "cloud": "azure",
+    "resource": "azurerm_storage_account",
+    "priority": "P1",
+    "topic": "public-exposure",
+    "enabled": true
+  },
+  "check_name": "Ensure that Storage accounts disallow public access",
+  "source_url": "https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/azure/StorageAccountDisablePublicAccess.py",
+  "guideline_url": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-networking-policies/ensure-that-storage-accounts-disallow-public-access",
+  "format": "timeline",
+  "model": "gemini-3.5-flash-lite",
+  "llm_calls": 3,
+  "repairs_used": 1,
+  "attempts": [
+    {
+      "call": "content",
+      "ok": false,
+      "gate": "G5 good must PASS",
+      "detail": "expected CKV_AZURE_59 passed and none of ['CKV_AZURE_190', 'CKV_AZURE_59'] failed. Results:\n[\n {\n  \"check_id\": \"CKV_AZURE_59\",\n  \"result\": \"PASSED\",\n  \"resource\": \"azurerm_storage_account.example\",\n  \"evaluated_keys\": [\n   \"public_network_access_enabled\"\n  ]\n },\n {\n  \"check_id\": \"CKV_AZURE_190\",\n  \"result\": \"FAILED\",\n  \"resource\": \"azurerm_storage_account.example\",\n  \"evaluated_keys\": [\n   \"allow_nested_items_to_be_public\"\n  ]\n }\n]"
+    },
+    {
+      "call": "content/repair-1",
+      "ok": true
+    },
+    {
+      "call": "diagram",
+      "ok": true
+    }
+  ],
+  "date": "2026-11-29",
+  "skipped_before": [
+    {
+      "check_id": "CKV_AZURE_113",
+      "reason": "G8 render: diagram content does not fit the 1200x1500 canvas (too wide: public_network_access_enabled = true); shorten labels, callouts or code_diff",
+      "attempts": [
+        {
+          "call": "content",
+          "ok": true
+        },
+        {
+          "call": "diagram",
+          "ok": false,
+          "gate": "G7 diagram",
+          "detail": "- at control_callout: 'Disabling public network access ensures the database is only reachable via private endpoints.' is too long"
+        },
+        {
+          "call": "diagram/repair-1",
+          "ok": false,
+          "gate": "G8 render",
+          "detail": "diagram content does not fit the 1200x1500 canvas (too wide: public_network_access_enabled = true); shorten labels, callouts or code_diff"
+        },
+        {
+          "call": "diagram/repair-2",
+          "ok": false,
+          "gate": "G8 render",
+          "detail": "diagram content does not fit the 1200x1500 canvas (too wide: public_network_access_enabled = true); shorten labels, callouts or code_diff"
+        }
+      ]
+    }
+  ]
+}

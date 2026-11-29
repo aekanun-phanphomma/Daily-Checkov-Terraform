@@ -1,0 +1,21 @@
+{
+  "title": "Disallow Public Access on Azure Storage Accounts",
+  "attacker": {
+    "type": "internet",
+    "label": "External Scanner"
+  },
+  "gate": {
+    "label": "Public Access"
+  },
+  "target": {
+    "label": "Storage Account"
+  },
+  "attack_label": "HTTPS :443",
+  "risk_callout": "Publicly accessible storage accounts expose sensitive blobs to anonymous internet traffic.",
+  "control_callout": "Disabling public network access blocks external reach and protects stored data.",
+  "code_diff": [
+    "- account_replication_type = \"LRS\"",
+    "+ public_network_access_enabled = false",
+    "+ allow_nested_items_to_be_public = false"
+  ]
+}
