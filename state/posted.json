@@ -181,6 +181,13 @@
       "cloud": "azure",
       "linkedin": "urn:li:ugcPost:7532716907221667841",
       "facebook": "2268354304103542"
+    },
+    {
+      "date": "2026-12-01",
+      "check_id": "CKV_GCP_106",
+      "cloud": "gcp",
+      "linkedin": null,
+      "facebook": null
     }
   ]
 }

@@ -1,0 +1,10 @@
+{
+  "bad_tf": "resource \"google_compute_firewall\" \"bad_firewall\" {\n  name    = \"example-firewall\"\n  network = \"default\"\n  allow {\n    protocol = \"tcp\"\n    ports    = [\"80\"]\n  }\n  source_ranges = [\"0.0.0.0/0\"]\n}\n",
+  "good_tf": "resource \"google_compute_firewall\" \"bad_firewall\" {\n  name    = \"example-firewall\"\n  network = \"default\"\n  allow {\n    protocol = \"tcp\"\n    ports    = [\"80\"]\n  }\n  source_ranges = [\"192.0.2.0/24\"] # FIX: Restrict source range to trusted IPs\n}\n",
+  "why_it_matters": [
+    "Unrestricted inbound access on port 80 allows any internet host to establish unencrypted HTTP connections with internal services.",
+    "Attackers can leverage open HTTP ports to discover exposed web applications, probe for outdated software, or intercept cleartext traffic.",
+    "Restricting source IP ranges ensures only authorized networks can reach the HTTP listener, preventing unauthorized traffic ingress."
+  ],
+  "post_en": "A pull request opened today adds a firewall rule allowing incoming traffic on port 80 from any source address.\n\nI left a comment on this review because opening port 80 to the entire internet lets any external host connect directly to our unencrypted HTTP services. This creates a direct exposure path for automated scanners and malicious actors probing for web applications.\n\nPlease update the source ranges argument to restrict access to trusted internal networks instead of using wide open IP ranges.\n\nCKV_GCP_106 would have flagged this misconfiguration during your build pipeline.\nReviewers must verify that ingress rules never combine unencrypted ports with unrestricted source ranges."
+}

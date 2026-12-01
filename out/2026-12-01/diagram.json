@@ -1,0 +1,23 @@
+{
+  "title": "Unrestricted HTTP Firewall Ingress",
+  "attacker": {
+    "type": "internet",
+    "label": "External attacker"
+  },
+  "gate": {
+    "label": "Firewall rule"
+  },
+  "target": {
+    "label": "Compute instance"
+  },
+  "ally": {
+    "label": "Trusted subnet"
+  },
+  "attack_label": "TCP 80 (HTTP)",
+  "risk_callout": "An internet attacker connects to port 80 across the entire network.",
+  "control_callout": "Restricting the source range blocks untrusted external traffic.",
+  "code_diff": [
+    "- source_ranges = [\"0.0.0.0/0\"]",
+    "+ source_ranges = [\"192.0.2.0/24\"]"
+  ]
+}
