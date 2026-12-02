@@ -1,0 +1,20 @@
+{
+  "title": "Prevent Public Access to Database Snapshots",
+  "attacker": {
+    "type": "internet",
+    "label": "Anonymous Scanner"
+  },
+  "gate": {
+    "label": "Shared Accounts"
+  },
+  "target": {
+    "label": "Database Snapshot"
+  },
+  "attack_label": "Snapshot API Call",
+  "risk_callout": "Public snapshots allow any AWS account to restore and access production data.",
+  "control_callout": "Removing public sharing keeps snapshot access restricted to trusted environments.",
+  "code_diff": [
+    "- shared_accounts = [\"all\"]",
+    "+ shared_accounts = []"
+  ]
+}

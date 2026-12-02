@@ -188,6 +188,13 @@
       "cloud": "gcp",
       "linkedin": "urn:li:ugcPost:7533568447637598208",
       "facebook": "1855651565471473"
+    },
+    {
+      "date": "2026-12-03",
+      "check_id": "CKV_AWS_302",
+      "cloud": "aws",
+      "linkedin": null,
+      "facebook": null
     }
   ]
 }

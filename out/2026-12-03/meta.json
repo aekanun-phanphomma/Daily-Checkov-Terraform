@@ -1,0 +1,70 @@
+{
+  "rule": {
+    "id": "CKV_AWS_302",
+    "cloud": "aws",
+    "resource": "aws_db_snapshot",
+    "priority": "P1",
+    "topic": "public-exposure",
+    "enabled": true
+  },
+  "check_name": "Ensure DB Snapshots are not Public",
+  "source_url": "https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/aws/DBSnapshotsArePrivate.py",
+  "guideline_url": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/bc-aws-302",
+  "format": "oneline",
+  "model": "gemini-3.5-flash",
+  "llm_calls": 4,
+  "repairs_used": 2,
+  "attempts": [
+    {
+      "call": "content",
+      "ok": true
+    },
+    {
+      "call": "diagram",
+      "ok": false,
+      "gate": "G7 diagram",
+      "detail": "- at attack_label: 'ModifyDBInstanceSnapshotAttribute' is too long\n- at risk_callout: 'An attacker discovers the shared database snapshot and restores your production data externally.' is too long"
+    },
+    {
+      "call": "diagram/repair-1",
+      "ok": false,
+      "gate": "G7 diagram",
+      "detail": "- at risk_callout: 'An attacker discovers the shared database snapshot and restores production data externally.' is too long"
+    },
+    {
+      "call": "diagram/repair-2",
+      "ok": true
+    }
+  ],
+  "date": "2026-12-03",
+  "skipped_before": [
+    {
+      "check_id": "CKV_AWS_46",
+      "reason": "G8 render: diagram content does not fit the 1200x1500 canvas (too wide: Compromised workload); shorten labels, callouts or code_diff",
+      "attempts": [
+        {
+          "call": "content",
+          "ok": false,
+          "gate": "G4 bad must FAIL",
+          "detail": "checkov did not report CKV_AWS_46 as failed for bad_tf. Results:\n[\n {\n  \"check_id\": \"CKV_AWS_46\",\n  \"result\": \"PASSED\",\n  \"resource\": \"aws_instance.example\",\n  \"evaluated_keys\": [\n   \"user_data\"\n  ]\n }\n]"
+        },
+        {
+          "call": "content/repair-1",
+          "ok": true
+        },
+        {
+          "call": "diagram",
+          "ok": false,
+          "gate": "G7 diagram",
+          "detail": "- at code_diff/1: '+ ' does not match '^[-+] [^ ]'"
+        },
+        {
+          "call": "diagram/repair-2",
+          "ok": false,
+          "gate": "G8 render",
+          "detail": "diagram content does not fit the 1200x1500 canvas (too wide: Compromised workload); shorten labels, callouts or code_diff"
+        }
+      ]
+    }
+  ]
+}

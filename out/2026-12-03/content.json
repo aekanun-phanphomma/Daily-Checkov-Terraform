@@ -1,0 +1,10 @@
+{
+  "bad_tf": "resource \"aws_db_instance\" \"example\" {\n  allocated_storage    = 20\n  engine               = \"mysql\"\n  engine_version       = \"8.0\"\n  instance_class       = \"db.t3.micro\"\n  username             = \"admin\"\n  password             = \"temporary-password\"\n  parameter_group_name = \"default.mysql8.0\"\n  skip_final_snapshot  = true\n}\n\nresource \"aws_db_snapshot\" \"example\" {\n  db_instance_identifier = aws_db_instance.example.id\n  db_snapshot_identifier = \"example-db-snapshot\"\n  shared_accounts        = [\"all\"]\n}\n",
+  "good_tf": "resource \"aws_db_instance\" \"example\" {\n  allocated_storage    = 20\n  engine               = \"mysql\"\n  engine_version       = \"8.0\"\n  instance_class       = \"db.t3.micro\"\n  username             = \"admin\"\n  password             = \"temporary-password\"\n  parameter_group_name = \"default.mysql8.0\"\n  skip_final_snapshot  = true\n}\n\nresource \"aws_db_snapshot\" \"example\" {\n  db_instance_identifier = aws_db_instance.example.id\n  db_snapshot_identifier = \"example-db-snapshot\"\n  shared_accounts        = [] # FIX: Remove all sharing to prevent exposure\n}\n",
+  "why_it_matters": [
+    "An unauthenticated external AWS account can query the database snapshot through the RDS API if it is marked as public.",
+    "Exposing database snapshots allows unauthorized identities to restore and access proprietary application data stored in the tables.",
+    "Removing the all value from the shared_accounts argument ensures the database backup remains strictly private to authorized accounts."
+  ],
+  "post_en": "Sharing a database snapshot with all accounts exposes sensitive records directly through the public RDS API.\nSetting shared_accounts to an empty list on the aws_db_snapshot resource keeps the backup restricted.\nThis simple adjustment blocks external entities from restoring your private data.\nCKV_AWS_302 fails the first version and passes the second."
+}
