@@ -195,6 +195,13 @@
       "cloud": "aws",
       "linkedin": "urn:li:ugcPost:7534020083875094528",
       "facebook": "1601749831718221"
+    },
+    {
+      "date": "2026-12-04",
+      "check_id": "CKV_AZURE_137",
+      "cloud": "azure",
+      "linkedin": null,
+      "facebook": null
     }
   ]
 }

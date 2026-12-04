@@ -1,0 +1,20 @@
+{
+  "title": "Disable Azure Container Registry Admin Account",
+  "attacker": {
+    "type": "user",
+    "label": "Leaked credentials"
+  },
+  "gate": {
+    "label": "ACR admin account"
+  },
+  "target": {
+    "label": "Container images"
+  },
+  "attack_label": "docker login / push",
+  "risk_callout": "A single shared admin key grants full access to pull and push container images.",
+  "control_callout": "Disables the shared admin user, requiring managed identities and granular RBAC.",
+  "code_diff": [
+    "- admin_enabled = true",
+    "+ admin_enabled = false"
+  ]
+}
