@@ -1,0 +1,20 @@
+{
+  "title": "Disable Public IP on Compute Instances",
+  "attacker": {
+    "type": "internet",
+    "label": "Internet attacker"
+  },
+  "gate": {
+    "label": "Instance public IP"
+  },
+  "target": {
+    "label": "Target VM"
+  },
+  "attack_label": "TCP 22 (SSH)",
+  "risk_callout": "Exposes the VM directly to the internet, inviting brute-force and exploit attempts.",
+  "control_callout": "Removing access_config denies external IPs, keeping the VM private inside the VPC.",
+  "code_diff": [
+    "- access_config {}",
+    "+ network = \"default\""
+  ]
+}

@@ -1,0 +1,19 @@
+Does declaring an empty access_config block on a Google Compute instance satisfy Checkov?
+
+The underlying logic inspects the attribute path network_interface/[0]/access_config and marks any value as forbidden. If an access_config block exists under the first network interface of google_compute_instance, the check fails immediately. It only passes when the access_config block is entirely absent from the network interface.
+
+What catches many engineers by surprise is that an empty access_config block with no arguments is not treated as a neutral placeholder. In Google Cloud, declaring an empty access_config triggers the allocation of an ephemeral public IPv4 address, which is precisely why the check forbids any presence of the block.
+
+Public IP addresses expose virtual machines to internet-wide scanning, brute-force attacks against administrative services like SSH or RDP, and direct exploitation of unpatched software while bypassing internal security perimeters.
+
+To resolve this issue, delete the access_config block from the network_interface block so the instance only receives a private IP.
+
+What organizational policies do you enforce alongside static analysis to prevent accidental external IP assignment across your cloud folders?
+
+Proof: both versions, verified with Checkov 3.3.29 (bad must FAIL, fix must PASS):
+https://github.com/aekanun-phanphomma/Daily-Checkov-Terraform/tree/main/out/2026-12-05
+
+Check source: https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/gcp/GoogleComputeExternalIP.py
+Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-public-policies/bc-gcp-public-2
+
+#Terraform #Checkov #DevSecOps #IaC #GoogleCloud
