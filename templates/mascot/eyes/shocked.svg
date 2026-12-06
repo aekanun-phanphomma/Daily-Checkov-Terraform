@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 330">
+<g>
+<ellipse class="f-white" cx="116" cy="148" rx="20" ry="26"/>
+<ellipse class="f-white" cx="184" cy="148" rx="20" ry="26"/>
+<circle class="f-ink" cx="116" cy="150" r="6"/>
+<circle class="f-ink" cx="184" cy="150" r="6"/>
+<path d="M96 108 Q112 96 130 104"/><path d="M204 108 Q188 96 170 104"/>
+</g>
+</svg>

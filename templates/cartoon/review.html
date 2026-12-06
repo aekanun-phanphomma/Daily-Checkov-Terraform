@@ -1,0 +1,34 @@
+{#- REVIEW (format: code review comment). A pull-request view of main.tf
+    with the bad line highlighted, Shield as reviewer leaving bubble_bad as
+    a comment and requesting changes, then the suggested change. At the
+    relief beat the review flips to Approved and the comment to bubble_good. -#}
+{% extends "cartoon/_base.html" %}
+{% import "cartoon/_cards.html" as cards with context %}
+
+{% block style %}
+  {{ cards.style() }}
+  .pr { display: flex; flex-direction: column; gap: calc(var(--gap) * .7); }
+  .prbar { display: flex; justify-content: space-between; align-items: center; }
+  .file { font: var(--type-code-sm); }
+  .verdict-pill { display: grid; }
+  .verdict-pill > span { grid-area: 1 / 1; text-align: center; }
+  .verdict-pill .req { animation: fade-out var(--d-swap) var(--t-relief) both; }
+  .verdict-pill .ok  { animation: fade-in var(--d-swap) var(--t-relief) both; }
+  .comment { display: flex; align-items: center; gap: calc(var(--gap) * 1.6); }
+  .comment .bubble { flex: 1; }
+{% endblock %}
+
+{% block content %}
+<div class="pr">
+  <div class="prbar">
+    <span class="label file" data-fit>main.tf</span>
+    <span class="verdict-pill"><span class="label risk req" data-fit>Request changes</span><span class="label safe ok" data-fit>Approved</span></span>
+  </div>
+  {{ code.window(s.code, inplace=False) }}
+  <div class="comment">
+    {{ mascot.draw(s.mascot, s.box.width) }}
+    {{ bubble.draw(s.bubble_bad, s.bubble_good, tail="left", max_width=560, lines=2) }}
+  </div>
+  {{ cards.fixbox(s.diff, "Suggested change") }}
+</div>
+{% endblock %}

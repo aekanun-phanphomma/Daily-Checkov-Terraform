@@ -1,0 +1,19 @@
+{#- SPOT (format: one-line fix). Headline, the full bad code with the bad
+    line highlighted, Shield pointing at it with a bubble. Then: the line
+    flashes, the value is underlined and struck, the fix types in over it,
+    Checkov's stamp flips FAILED -> PASSED and Shield relaxes. -#}
+{% extends "cartoon/_base.html" %}
+
+{% block style %}
+  .scene { display: flex; justify-content: flex-end; align-items: center; gap: calc(var(--gap) * 1.6);
+           margin-top: var(--gap); flex: none; }
+  .scene .bubble { align-self: center; }
+{% endblock %}
+
+{% block content %}
+  {% call code.window(s.code) %}{{ code.stamp() }}{% endcall %}
+  <div class="scene">
+    {{ bubble.draw(s.bubble_bad, s.bubble_good, tail="right") }}
+    {{ mascot.draw(s.mascot, s.box.width) }}
+  </div>
+{% endblock %}

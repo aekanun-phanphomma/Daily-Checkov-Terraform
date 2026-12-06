@@ -1,6 +1,7 @@
 """diagram.json -> HTML story -> animated MP4 + static PNG (1200x1500).
 
-    python src/render.py --dir out/today      # re-render an existing bundle
+    python src/render.py --dir out/today                  # re-render an existing bundle
+    python src/render.py --dir out/today --theme classic  # the old story card
 
 generate.py calls render_card() as the last gate (G8), so a spec whose
 labels do not fit the canvas goes back to the model as a repair instead of
@@ -40,6 +41,7 @@ from pathlib import Path
 import yaml
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
+import cartoon
 from common import REPO_ROOT, TEMPLATES_DIR, log, read_json, setup_logging
 from icons import for_rule
 
@@ -238,37 +240,13 @@ def font_faces(theme: str) -> list[dict]:
     return [{**f, "uri": _font_uri(f["file"])} for f in THEMES[theme].get("fonts", [])]
 
 
-def split_accent(headline: str, accent: str | None) -> dict:
-    """headline -> before/accent/after, so the template can colour the
-    accent without the model writing markup (autoescape stays on)."""
-    if accent and accent in headline:
-        i = headline.index(accent)
-        return {"before": headline[:i], "accent": accent, "after": headline[i + len(accent):]}
-    return {"before": headline, "accent": "", "after": ""}
-
-
-def build_cartoon(spec: dict, rule: dict) -> dict:
-    """What every cartoon layout draws, from the verified spec.
-
-    Until the new fields of PLAN.md section 8 exist, the old ones stand in:
-    title for the headline, risk_callout for the sub line.
-    """
-    headline = spec.get("headline") or spec["title"]
-    return {
-        **spec,
-        "layout": spec.get("layout") or "_base",
-        "headline_parts": split_accent(headline, spec.get("headline_accent")),
-        "sub": spec.get("sub") or spec.get("risk_callout", ""),
-    }
-
-
 def render_html(spec: dict, rule: dict, theme: str = "classic",
-                series: int | None = None) -> str:
+                series: int | None = None, content: dict | None = None) -> str:
     if theme == "cartoon":
-        s = build_cartoon(spec, rule)
         cfg = THEMES["cartoon"]
+        s = cartoon.build(spec, rule, content or {}, cfg, DURATION)
         return _env().get_template(f"{cfg['template_dir']}/{s['layout']}.html").render(
-            s=s, theme=cfg, fonts=font_faces("cartoon"), canvas=_CANVAS,
+            s=s, theme=cfg, fonts=font_faces("cartoon"), canvas=_CANVAS, accent=s["accent"],
             series=series, **_common(rule))
     return _env().get_template(THEMES["classic"]["template"]).render(
         s=build_story(spec, rule), t=TIMELINE,
@@ -281,9 +259,14 @@ class CanvasOverflow(RuntimeError):
 
 
 def render_card(spec: dict, rule: dict, bundle: Path, video: bool = True,
-                theme: str = "classic", series: int | None = None) -> Path:
-    """Write card.html (debugging), card.png and, unless disabled, card.mp4."""
-    html = render_html(spec, rule, theme, series)
+                theme: str = "classic", series: int | None = None,
+                content: dict | None = None) -> Path:
+    """Write card.html (debugging), card.png and, unless disabled, card.mp4.
+
+    The cartoon theme draws the verified code itself, so it needs content
+    (bad_tf / good_tf); the classic card only needs the spec.
+    """
+    html = render_html(spec, rule, theme, series, content)
     (bundle / "card.html").write_text(html, encoding="utf-8")
     render_media(html, bundle / "card.png", bundle / "card.mp4" if video else None)
     return bundle / "card.png"
@@ -381,12 +364,14 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dir", default="out/today")
     parser.add_argument("--no-video", action="store_true")
-    parser.add_argument("--theme", choices=sorted(THEMES), default="classic")
+    # classic: the old story card, kept until 2027-01-06.
+    parser.add_argument("--theme", choices=sorted(THEMES), default="cartoon")
     args = parser.parse_args()
     bundle = (REPO_ROOT / args.dir).resolve()
     meta = read_json(bundle / "meta.json")
     png = render_card(read_json(bundle / "diagram.json"), meta["rule"], bundle,
-                      video=not args.no_video, theme=args.theme, series=meta.get("series"))
+                      video=not args.no_video, theme=args.theme, series=meta.get("series"),
+                      content=read_json(bundle / "content.json"))
     log.info("rendered %s%s", png, "" if args.no_video else " + card.mp4")
 
 

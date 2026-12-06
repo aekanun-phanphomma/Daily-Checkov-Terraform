@@ -1,0 +1,136 @@
+{#- Code window, diff strip and verdict stamp.
+
+    Rows come from src/cartoon.py, highlighted and escaped there: every
+    line is copied from the verified bad_tf / good_tf (or the G7-checked
+    code_diff), so the picture can only show code that really passed and
+    failed. Column offsets are in ch, so the underline and strike land on
+    the value in a monospace font of any size. -#}
+
+{% macro style() %}
+  .codewin { position: relative; flex: none; background: var(--code-bg); color: var(--code-ink);
+             border: var(--border-strong) solid var(--ink); border-radius: var(--radius-code);
+             box-shadow: var(--shadow-lg) var(--shadow-lg) 0 var(--ink);
+             padding: var(--code-pad-y) var(--gutter-gap) var(--code-pad-y) 0; font: var(--type-code); }
+  .codewin.sm { font: var(--type-code-sm); }
+  /* The UA sheet gives <pre> font-family: monospace, which would beat the
+     inherited JetBrains Mono and draw the code in a system font. */
+  .codewin pre { font: inherit; }
+  .l { display: block; white-space: pre; position: relative; }
+  .n { display: inline-block; width: var(--gutter); padding-right: var(--gutter-gap);
+       text-align: right; color: var(--code-num); }
+  .k { color: var(--code-key); } .s { color: var(--code-str); }
+  .a { color: var(--code-attr); } .c { color: var(--code-num); }
+
+  /* The bad line: tinted from frame 0, flashes twice, then turns safe. */
+  .l.bad { background: var(--risk-tint);
+           animation: flash var(--d-flash) var(--t-spot) 2 both,
+                      to-safe var(--d-swap) var(--t-fix) forwards; }
+  .l.bad .n { color: var(--risk); animation: n-safe var(--d-swap) var(--t-fix) forwards; }
+  @keyframes flash { 0%, 100% { background: var(--risk-tint); }
+                     50% { background: color-mix(in srgb, var(--risk) 60%, transparent); } }
+  @keyframes to-safe { to { background: var(--safe-tint); } }
+  @keyframes n-safe { to { color: var(--safe); } }
+
+  .swap { position: relative; display: inline-block; vertical-align: top; }
+  .old { animation: fade-out var(--d-swap) var(--t-fix) both; }
+  .typed { position: absolute; left: 0; top: 0; overflow: hidden; width: 0; }
+  @keyframes type { to { width: var(--w); } }
+
+  /* Hand-drawn underline under the bad value, then a strike through it. */
+  .squiggle { position: absolute; bottom: .08em; height: .45em; overflow: visible;
+              animation: fade-out var(--d-swap) var(--t-fix) both; }
+  .squiggle path { fill: none; stroke: var(--risk); stroke-width: 4; stroke-linecap: round;
+                   stroke-dasharray: 1; stroke-dashoffset: 1; vector-effect: non-scaling-stroke;
+                   animation: draw var(--d-underline) var(--t-spot) ease-out both; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .strike { position: absolute; top: 52%; height: .12em; background: var(--risk); width: 0;
+            border-radius: 99px;
+            animation: strike var(--d-strike) var(--t-strike) ease-in both,
+                       fade-out var(--d-swap) var(--t-fix) forwards; }
+  @keyframes strike { to { width: var(--w); } }
+  .l.add .n { color: var(--safe); animation: fade-in var(--d-swap) var(--t-fix) both; }
+
+  /* Static window (review): the PR line stays as written -- flashed and
+     underlined, never struck or retyped; the fix is in the suggestion. */
+  .codewin.static .l.bad { animation: flash var(--d-flash) var(--t-spot) 2 both; }
+  .codewin.static .l.bad .n, .codewin.static .old, .codewin.static .squiggle { animation: none; }
+  .codewin.static .strike { display: none; }
+
+  /* Diff strip: "- bad" is struck at the strike beat, "+ good" types in. */
+  .diff .l { padding-left: var(--gutter-gap); }
+  .diff .sign { display: inline-block; width: 2ch; }
+  .diff .minus .sign { color: var(--risk); }
+  .diff .plus .sign { color: var(--safe); animation: fade-in var(--d-swap) var(--t-fix) both; }
+  .diff .minus .body { position: relative; animation: dim var(--d-swap) var(--t-fix) forwards; }
+  @keyframes dim { to { opacity: .55; } }
+  .diff .minus .strike { left: 0; }
+  .diff .plus .swap { min-width: var(--w); }
+
+  /* Verdict stamp: drops onto its card, FAILED flips over to PASSED. */
+  .stamp { position: absolute; right: var(--gutter-gap); top: var(--stamp-top); display: grid;
+           perspective: 600px; transform: rotate(-7deg); z-index: 4;
+           animation: stamp-drop var(--d-stamp-drop) var(--t-verdict) cubic-bezier(.3, 1.4, .5, 1) both; }
+  @keyframes stamp-drop { from { opacity: 0; transform: rotate(-7deg) scale(2.2); }
+                          to { opacity: 1; transform: rotate(-7deg) scale(1); } }
+  .stamp .face { grid-area: 1 / 1; font: var(--type-stamp); color: var(--card); white-space: nowrap;
+                 border: var(--border-strong) solid var(--ink); border-radius: var(--radius-pill);
+                 padding: var(--pill-y) calc(var(--pill-x) * 1.2);
+                 box-shadow: var(--shadow-sm) var(--shadow-sm) 0 var(--ink); backface-visibility: hidden; }
+  .stamp .fail { background: var(--risk); animation: flip-out var(--d-stamp-flip) var(--t-flip) both; }
+  .stamp .pass { background: var(--safe); animation: flip-in var(--d-stamp-flip) var(--t-flip) both; }
+  @keyframes flip-out { from { transform: rotateX(0); } to { transform: rotateX(90deg); opacity: 0; } }
+  @keyframes flip-in { from { transform: rotateX(-90deg); opacity: 0; } to { transform: none; opacity: 1; } }
+{% endmacro %}
+
+{% macro squiggle(col, width) -%}
+<svg class="squiggle" viewBox="0 0 100 10" preserveAspectRatio="none"
+     style="left: calc(var(--gutter) + {{ col }}ch); width: {{ width }}ch">
+  <path pathLength="1" d="M0 5 Q6.25 0 12.5 5 T25 5 T37.5 5 T50 5 T62.5 5 T75 5 T87.5 5 T100 5"/>
+</svg>
+{%- endmacro %}
+
+{% macro typed(html, chars, start) -%}
+<span class="typed" style="--w: {{ chars }}ch; animation: type {{ [chars * theme.motion['type-char'], theme.motion['type-max']]|min|round(3) }}s {{ start }}s steps({{ [chars, 1]|max }}) both">{{ html }}</span>
+{%- endmacro %}
+
+{# The full bad_tf (windowed), with the fix typed in place over the bad value. #}
+{% macro window(c, inplace=True) -%}
+<div class="codewin{{ ' sm' if c.small }}{{ '' if inplace else ' static' }}" data-fit>
+<pre>
+{%- for r in c.rows -%}
+{%- if r.kind == "bad" -%}
+<span class="l bad"><span class="n">{{ r.n }}</span>{{ r.keep }}<span class="swap"><span class="old">{{ r.old }}</span>
+{%- if inplace and r.new is not none %}{{ typed(r.new, r.new_len, r.start) }}{% endif %}</span>
+{{- squiggle(r.col, r.old_len) }}<span class="strike" style="left: calc(var(--gutter) + {{ r.col }}ch); --w: {{ r.old_len }}ch"></span></span>
+{%- elif r.kind == "add" -%}
+<span class="l add"><span class="n">+</span>{{ r.keep }}<span class="swap">{% if inplace %}{{ typed(r.new, r.new_len, r.start) }}{% endif %}</span></span>
+{%- elif r.kind == "elide" -%}
+<span class="l"><span class="n"></span><span class="c">{{ r.keep }}</span></span>
+{%- else -%}
+<span class="l"><span class="n">{{ r.n }}</span>{{ r.keep }}</span>
+{%- endif -%}
+{%- endfor -%}
+</pre>
+{{ caller() if caller }}
+</div>
+{%- endmacro %}
+
+{# code_diff as "- bad" / "+ good" rows. #}
+{% macro diff(d) -%}
+<div class="codewin diff{{ ' sm' if d.small }}" data-fit>
+<pre>
+{%- for r in d.rows -%}
+{%- if r.sign == "-" -%}
+<span class="l minus"><span class="sign">-</span><span class="body">{{ r.html }}<span class="strike" style="--w: {{ r.len }}ch"></span></span></span>
+{%- else -%}
+<span class="l plus"><span class="sign">+</span><span class="swap" style="--w: {{ r.len }}ch">{{ typed(r.html, r.len, r.start) }}&#8203;</span></span>
+{%- endif -%}
+{%- endfor -%}
+</pre>
+{{ caller() if caller }}
+</div>
+{%- endmacro %}
+
+{% macro stamp() -%}
+<div class="stamp"><span class="face fail" data-fit>Checkov: FAILED</span><span class="face pass" data-fit>Checkov: PASSED</span></div>
+{%- endmacro %}

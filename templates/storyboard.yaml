@@ -114,6 +114,12 @@ themes:
       sun: "#ffcf4a"           # cloud / check badge
       shield: "#7cc4ff"        # mascot body
       shield-shade: "#5aa9ec"
+      cheek: "#ff9fb0"
+      mist: "#ece6da"          # the myth card: muted, about to be crossed out
+      # Headline accents: each layout picks one, so the feed varies by day.
+      plum: "#8e5bd6"
+      teal: "#1f9e8f"
+      blue: "#2f7fd0"
     # Shape language: thick ink outlines, round corners, hard offset
     # shadows. No blur shadows, no gradients (the mascot shade excepted).
     shape:
@@ -135,10 +141,16 @@ themes:
       headline-top: 56px
       sub-top: 22px
       block-top: 44px          # headline/sub -> the layout's main block
-      headline-max: 860px      # forces the 2-line rag of the reference
+      headline-max: 1010px     # 46 characters fit in 2 lines at 86px
       sub-max: 940px
       pill-y: 8px
       pill-x: 18px
+      code-pad-y: 30px
+      gutter: 70px             # line-number column of the code window
+      gutter-gap: 26px
+      card-pad: 22px           # step, myth/fact and table cards
+      gap: 22px                # between stacked cards
+      stamp-top: -26px         # the verdict stamp overlaps its card's edge
     # Font shorthand per role: weight size/line-height family.
     type:
       headline: '700 86px/1.02 "Fredoka"'
@@ -148,10 +160,106 @@ themes:
       body: '600 26px/1.4 "Nunito"'
       bubble: '800 24px/1.25 "Nunito"'
       code: '500 28px/1.66 "JetBrains Mono"'
+      code-sm: '500 22px/1.66 "JetBrains Mono"'
+      step: '800 27px/1.3 "Nunito"'
+      label: '700 24px/1.2 "Fredoka"'
+      stamp: '700 34px/1 "Fredoka"'
       foot: '800 18px/1.5 "Nunito"'
     headline_lines: 2          # the overflow gate fails a third line
     sub_lines: 2
     cta: "See the fix in the post"
+
+    # Timeline shared by every layout (PLAN.md section 7), in seconds. The
+    # template reads them as --t-<name>; mascot tracks name them below.
+    events:
+      hook: 0.0             # frame 0 is the feed thumbnail: complete on its own
+      point: 1.2            # mascot pops in with a squash, bubble scales in
+      spot: 2.6             # the bad line flashes twice, underline draws
+      strike: 4.4           # bad value struck through, mascot shocked
+      fix: 5.4              # the fix types in over the bad line
+      verdict: 7.4          # stamp drops: "Checkov: FAILED"...
+      flip: 8.0             # ...and flips to "PASSED"
+      relief: 8.4           # mascot relieved, bubble swaps to bubble_good
+      outro: 10.0           # everything at rest, CTA pulses once
+    # Durations of the motions above (seconds), as --d-<name>.
+    motion:
+      pop-in: 0.35          # bubble scale-in
+      flash: 0.45           # one risk-tint flash (played twice)
+      underline: 0.6
+      strike: 0.4
+      type-char: 0.035      # per character, capped by type-max
+      type-max: 1.2
+      swap: 0.3             # text and colour cross-fades
+      stamp-drop: 0.35
+      stamp-flip: 0.4
+      cta-pulse: 0.6
+
+    # The code window shows at most this many lines of bad_tf, centred on
+    # the first bad line, and switches to code-sm past this many columns.
+    code:
+      max_lines: 11
+      small_from_col: 52
+
+    # The day's post format picks the layout (PLAN.md section 6).
+    layout_of_format:
+      oneline: spot
+      timeline: path
+      myth: myth
+      inside: inside
+      review: review
+    # Per layout: headline accent token, mascot track ([event, pose] pairs,
+    # a pose holds until the next entry), events where it pops in, and the
+    # mascot's width in px.
+    layouts:
+      spot:
+        accent: risk
+        mascot: [[hook, worried], [strike, shocked], [relief, relieved], [outro, proud]]
+        pop: [point]
+        box: {width: 270}
+      path:
+        accent: plum
+        mascot: [[hook, shocked], [relief, relieved], [outro, proud]]
+        pop: [point]
+        box: {width: 210}
+      myth:
+        accent: teal
+        mascot: [[hook, doubtful], [relief, proud]]
+        pop: [point]
+        box: {width: 210}
+      inside:
+        accent: blue
+        mascot: [[hook, detective], [relief, relieved], [outro, proud]]
+        pop: [point]
+        box: {width: 240}
+      review:
+        accent: risk
+        mascot: [[hook, reviewer], [relief, relieved], [outro, proud]]
+        pop: [point]
+        box: {width: 180}
+        max_lines: 4          # PR excerpt around the bad line
+
+    # "Shield", the original mascot: one body, swappable parts
+    # (templates/mascot/), combined into named poses.
+    mascot:
+      stroke: 7
+      viewbox: "0 0 300 330"
+      blinkable: [worried, shocked, squint]   # eye parts that blink
+      poses:
+        worried:   {eyes: worried, mouth: o,     arms: point-left}
+        shocked:   {eyes: shocked, mouth: o,     arms: shrug}
+        detective: {eyes: squint,  mouth: flat,  arms: hold-sign, prop: magnifier}
+        reviewer:  {eyes: squint,  mouth: frown, arms: hold-sign, prop: clipboard}
+        relieved:  {eyes: happy,   mouth: smile, arms: wave}
+        proud:     {eyes: happy,   mouth: grin,  arms: thumbs-up, prop: lock}
+        doubtful:  {eyes: squint,  mouth: flat,  arms: shrug}
+      motion:
+        bob_px: 2
+        bob_period: 1.6
+        blink_period: 3.2
+        blink_frames: 2
+        tilt_deg: 6
+        tilt_dur: 0.35
+        pop_dur: 0.25
     # Embedded as data: URIs at render time (render.py sets the page with
     # set_content, so relative url()s would not resolve). All SIL OFL.
     fonts:

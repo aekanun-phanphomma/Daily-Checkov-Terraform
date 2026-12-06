@@ -119,3 +119,9 @@ def test_open_gate_flood_ends_before_the_fix_beat():
     packets = packet_schedule()
     assert packets["flood"] and max(packets["flood"]) + 1.0 <= fix_beat   # 1 s ride
     assert min(packets["stopped"]) >= TIMELINE["safe"]
+
+
+def test_classic_theme_still_renders_until_it_is_removed():
+    from render import render_html
+    html = render_html(DIAGRAM, {**RULE, "topic": "public-exposure"}, theme="classic")
+    assert "checkov --check CKV_AWS_53" in html and "class=\"stage\"" in html

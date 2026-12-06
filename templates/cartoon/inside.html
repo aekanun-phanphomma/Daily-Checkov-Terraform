@@ -1,0 +1,44 @@
+{#- INSIDE (format: inside the check). "Which value actually passes?": the
+    argument the check reads and a table of values that FAIL or PASS, each
+    evidenced by Checkov's own run or the check's source (gate G7b). Shield
+    investigates with a magnifier, then relaxes once the fix passes. -#}
+{% extends "cartoon/_base.html" %}
+{% import "cartoon/_cards.html" as cards with context %}
+
+{% block style %}
+  {{ cards.style() }}
+  .table { display: flex; flex-direction: column; gap: calc(var(--gap) * .55); }
+  .table .q { font: var(--type-label); }
+  .table .arg { font: var(--type-sub); color: var(--muted); }
+  .table .arg code { font: var(--type-code-sm); color: var(--ink); }
+  .vrow { display: flex; justify-content: space-between; align-items: center; gap: var(--gap);
+          padding: calc(var(--pill-y) * .9) calc(var(--pill-x) * .8); border-radius: var(--radius-bubble);
+          border: var(--border) solid var(--ink); background: var(--bg); }
+  .vrow .v { position: relative; font: var(--type-code); white-space: pre; }
+  /* FAIL values stay struck: unlike a code line, they are not replaced. */
+  .vrow .v .strike { left: 0; animation: strike var(--d-strike) var(--t-strike) ease-in both; }
+  .vrow.FAIL { animation: flash var(--d-flash) var(--t-spot) 2 both; }
+  .vrow.PASS { animation: to-safe var(--d-swap) var(--t-fix) forwards; }
+  .vrow .res { flex: none; font: var(--type-label); color: var(--card); padding: calc(var(--pill-y) * .5) var(--pill-x);
+               border: var(--border) solid var(--ink); border-radius: var(--radius-pill); }
+  .vrow.FAIL .res { background: var(--risk); }
+  .vrow.PASS .res { background: var(--safe); }
+  .inside-fix { margin-top: calc(var(--gap) * .6); }
+{% endblock %}
+
+{% block content %}
+<div class="grid">
+  <div class="card table">
+    <span class="q" data-fit>Which value actually passes?</span>
+    {% if s.argument %}<span class="arg" data-fit>argument: <code>{{ s.argument }}</code></span>{% endif %}
+    {% for row in s.value_table %}
+    <div class="vrow {{ row.result }}">
+      <span class="v" data-fit>{{ row.value }}{% if row.result == "FAIL" %}<span class="strike" style="--w: {{ row.value|length }}ch"></span>{% endif %}</span>
+      <span class="res">{{ row.result }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="slot">{{ mascot.draw(s.mascot, s.box.width) }}</div>
+  <div class="wide inside-fix">{{ cards.fixbox(s.diff) }}</div>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{#- Fonts and design tokens of the cartoon theme as CSS. Every value comes
+    from storyboard.yaml (themes.cartoon): ours, never model output, so it
+    is emitted raw -- autoescape would turn the quotes of a font shorthand
+    ("Fredoka") into &#34; and silently drop the font. -#}
+{% for f in fonts %}
+@font-face { font-family: "{{ f.family }}"; font-weight: {{ f.weight }}; font-style: normal;
+             font-display: block; src: url({{ f.uri }}) format("woff2"); }
+{% endfor %}
+:root {
+  {% for name, value in theme.palette.items() %}--{{ name }}: {{ value|safe }}; {% endfor %}
+  {% for name, value in theme.shape.items() %}--{{ name }}: {{ value|safe }}; {% endfor %}
+  {% for name, value in theme.space.items() %}--{{ name }}: {{ value|safe }}; {% endfor %}
+  {% for name, value in theme.type.items() %}--type-{{ name }}: {{ value|safe }}; {% endfor %}
+  {% for name, at in theme.events.items() %}--t-{{ name }}: {{ at }}s; {% endfor %}
+  {% for name, d in theme.motion.items() %}--d-{{ name }}: {{ d }}s; {% endfor %}
+  --mascot-stroke: {{ theme.mascot.stroke }};
+  {% if accent %}--accent: var(--{{ accent }});{% endif %}
+}

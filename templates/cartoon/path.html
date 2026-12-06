@@ -1,0 +1,33 @@
+{#- PATH (format: attacker's timeline). Numbered step cards down the page,
+    the last one -- the damage -- in risk colour, then the fix. Shield is
+    shocked beside step 1 and, at the relief beat, relieved beside the fix. -#}
+{% extends "cartoon/_base.html" %}
+{% import "cartoon/_cards.html" as cards with context %}
+
+{% block style %}
+  {{ cards.style() }}
+  .step { display: flex; align-items: center; gap: var(--card-pad); }
+  .step .num { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+               background: var(--ink); color: var(--card); font: var(--type-label); }
+  .step.last { background: var(--risk); color: var(--card);
+               animation: flash-card var(--d-flash) var(--t-spot) 2 both; }
+  .step.last .num { background: var(--card); color: var(--risk); }
+  .path-fix { margin-top: calc(var(--gap) * .6); }
+{% endblock %}
+
+{% block content %}
+<div class="grid">
+  {% for st in s.steps %}
+  <div class="card step{{ ' last' if st.last }}" style="grid-row: {{ loop.index }}">
+    <span class="num">{{ st.n }}</span><span data-fit data-max-lines="2">{{ st.text }}</span>
+  </div>
+  {% endfor %}
+  <div class="slot handover-out" style="grid-column: 2; grid-row: 1 / span 2">
+    {{ mascot.draw(s.mascot, s.box.width) }}
+  </div>
+  <div class="path-fix" style="grid-row: {{ s.steps|length + 1 }}">{{ cards.fixbox(s.diff) }}</div>
+  <div class="slot handover-in" style="grid-column: 2; grid-row: {{ s.steps|length + 1 }}">
+    {{ mascot.draw(s.mascot_after, s.box.width) }}
+  </div>
+</div>
+{% endblock %}

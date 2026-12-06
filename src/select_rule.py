@@ -22,12 +22,17 @@ def ordered_candidates(catalog: list[Rule], state: dict) -> list[Rule]:
 
     Sort key, in order:
       1. priority      -- P1 is exhausted before any P2 is posted
-      2. cloud offset  -- start with the cloud after the last one posted, so
+      2. fresh topic   -- a topic none of the last RECENT_TOPICS posts
+                          covered goes before any recent one
+      3. cloud offset  -- start with the cloud after the last one posted, so
                           a week reads AWS, Azure, GCP, AWS... instead of ten
                           AWS posts in a row (the catalog is AWS-heavy)
-      3. fresh topic   -- within that cloud, a topic none of the last
-                          RECENT_TOPICS posts covered goes first
       4. catalog order -- the curator's ordering within a cloud and priority
+
+    Fresh topic before cloud: when every candidate in the next cloud is a
+    recent topic, the best fresh one from the following cloud wins instead
+    of a fourth post on the same subject. With fresh topics available in
+    the next cloud, the rotation is unchanged.
 
     A list, not a single rule, because the generator falls through to the
     next candidate when one cannot be made to pass the gates.
@@ -42,7 +47,7 @@ def ordered_candidates(catalog: list[Rule], state: dict) -> list[Rule]:
     def key(indexed: tuple[int, Rule]):
         index, rule = indexed
         offset = (CLOUD_ORDER.index(rule.cloud) - start) % len(CLOUD_ORDER)
-        return (PRIORITY_ORDER.index(rule.priority), offset, rule.topic in recent, index)
+        return (PRIORITY_ORDER.index(rule.priority), rule.topic in recent, offset, index)
 
     remaining = [(i, r) for i, r in enumerate(catalog)
                  if r.enabled and r.id not in posted]

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 330">
+<g>
+<path d="M56 140 L32 180"/><circle class="f-shield" cx="30" cy="184" r="12"/>
+<path d="M244 152 L270 122"/>
+<rect class="f-shield" x="263" y="90" width="18" height="26" rx="9"/><circle class="f-shield" cx="274" cy="120" r="14"/>
+</g>
+</svg>

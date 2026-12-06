@@ -1,0 +1,33 @@
+{#- Shared pieces of the card layouts (path, myth, inside, review): the
+    two-column grid with a mascot column, cards, labels, and the mascot
+    that hands over from the problem to the answer at the relief beat. -#}
+{% import "cartoon/_code.html" as code with context %}
+
+{% macro style() %}
+  .grid { display: grid; grid-template-columns: 1fr {{ s.box.width }}px; column-gap: var(--gap);
+          row-gap: var(--gap); align-items: start; }
+  .grid > .wide { grid-column: 1 / -1; }
+  .card { position: relative; border: var(--border) solid var(--ink); background: var(--card);
+          border-radius: var(--radius); padding: var(--card-pad);
+          box-shadow: var(--shadow-sm) var(--shadow-sm) 0 var(--ink); font: var(--type-step); }
+  .label { display: inline-block; font: var(--type-label); padding: calc(var(--pill-y) * .6) var(--pill-x);
+           border: var(--border) solid var(--ink); border-radius: var(--radius-pill); background: var(--card); }
+  .label.risk { background: var(--risk); color: var(--card); }
+  .label.safe { background: var(--safe); color: var(--card); }
+  .label.sun { background: var(--sun); }
+  .slot { position: relative; }
+  .slot .mascot { position: absolute; left: 0; top: 0; }
+  .handover-out { animation: fade-out var(--d-swap) var(--t-relief) both; }
+  .handover-in  { animation: fade-in var(--d-swap) var(--t-relief) both; }
+  .fixbox { position: relative; }
+  .fixbox > .label { position: absolute; left: var(--card-pad); top: calc(var(--stamp-top) * .9); z-index: 3; }
+  @keyframes flash-card { 0%, 100% { filter: none; } 50% { filter: brightness(1.25); } }
+{% endmacro %}
+
+{# The diff strip with a "The fix" tag and the verdict stamp. #}
+{% macro fixbox(d, label="The fix") -%}
+<div class="fixbox">
+  <span class="label safe" data-fit>{{ label }}</span>
+  {% call code.diff(d) %}{{ code.stamp() }}{% endcall %}
+</div>
+{%- endmacro %}

@@ -1,0 +1,28 @@
+{#- Speech bubble: white ink box with a tail toward the mascot. Both texts
+    share one grid cell, so the box is sized for the longer one and never
+    jumps when bubble_bad swaps to bubble_good at the relief beat. -#}
+
+{% macro style() %}
+  .bubble { position: relative; display: grid; background: var(--card);
+            border: var(--border) solid var(--ink); border-radius: var(--radius-bubble);
+            box-shadow: var(--shadow-sm) var(--shadow-sm) 0 var(--ink);
+            padding: calc(var(--pill-y) * 2) calc(var(--pill-x) * 1.25); font: var(--type-bubble);
+            animation: bubble-in var(--d-pop-in) var(--t-point) cubic-bezier(.3, 1.5, .5, 1) both; }
+  .bubble > span { grid-area: 1 / 1; }
+  .bubble .bad  { animation: fade-out var(--d-swap) var(--t-relief) both; }
+  .bubble .good { animation: fade-in var(--d-swap) var(--t-relief) both; }
+  /* The tail: an ink triangle pointing at the mascot. */
+  .bubble::after { content: ""; position: absolute; top: 30px; border: 12px solid transparent; }
+  .bubble.tail-right { transform-origin: right 40px; }
+  .bubble.tail-right::after { right: -34px; border-left: 20px solid var(--ink); }
+  .bubble.tail-left { transform-origin: left 40px; }
+  .bubble.tail-left::after { left: -34px; border-right: 20px solid var(--ink); }
+  @keyframes bubble-in { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: none; } }
+{% endmacro %}
+
+{% macro draw(bad, good, tail="right", max_width=330, lines=3) -%}
+<div class="bubble tail-{{ tail }}" style="max-width: {{ max_width }}px">
+  <span class="bad" data-fit data-max-lines="{{ lines }}">{{ bad }}</span>
+  <span class="good" data-fit data-max-lines="{{ lines }}">{{ good }}</span>
+</div>
+{%- endmacro %}

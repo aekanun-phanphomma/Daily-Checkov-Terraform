@@ -12,10 +12,11 @@ GitHub Actions  (cron 30 0 * * *  ==  07:30 Asia/Bangkok)
 │
 ├─ generate job  (Gemini key only, read-only repo, no social tokens)
 │   ├─ select rule        catalog/rules.yaml minus state/posted.json,
-│   │                     P1 first, rotating AWS -> Azure -> GCP,
-│   │                     a topic the last 3 posts covered waits its turn
+│   │                     P1 first, a fresh topic (not in the last 3 posts)
+│   │                     before a recent one, rotating AWS -> Azure -> GCP
 │   ├─ LLM: content       bad_tf, good_tf, why_it_matters, post_en
-│   │                     in today's format (5 rotate, prompts/formats/)
+│   │                     in today's format (least recently used of 5,
+│   │                     never yesterday's; prompts/formats/)
 │   │    G1 schema        jsonschema; "UNKNOWN" -> skip rule
 │   │    G6 post text     plain English, no URLs/hashtags/emoji/code
 │   │    G6b fresh        no stock opener/formula line, not the last posts' open/close
@@ -24,9 +25,13 @@ GitHub Actions  (cron 30 0 * * *  ==  07:30 Asia/Bangkok)
 │   │    G3 terraform     init -backend=false + validate (temp copy), fmt
 │   │    G4 bad FAILS     checkov --check <ID>  -> in failed_checks
 │   │    G5 good PASSES   <ID> passed + no P1 sibling failed + guideline URL
-│   ├─ LLM: diagram spec  attacker -> gate -> target (+ ally), code_diff
+│   ├─ LLM: card text     headline, sub, bubbles / steps / myth+fact /
+│   │                     value table (by layout), roles, code_diff
 │   │    G7 diagram       roles distinct, code_diff copied from the code
-│   │    G8 render        story template -> 14 s MP4 + PNG (1200x1500), must fit
+│   │    G7b cartoon      layout fields present, no number that is not in
+│   │                     the code, value table evidenced, fresh headline
+│   │    G8 render        cartoon layout of the day's format -> 14 s MP4 +
+│   │                     PNG (1200x1500), every text box must fit
 │   │   any gate fails -> repair prompt with the tool output
 │   │   (2 repairs per rule, shared) -> next rule (max 3 per run)
 │   └─ upload bundle  |  on failure: open a GitHub issue
@@ -60,7 +65,24 @@ and re-run the proof: `checkov -d out/<date>/bad --check <ID>`.
   seeked, not screen-recorded, so the same spec always yields the same video.
   The MP4 is not committed (~150 MB a year); the PNG is, and is the fallback
   if a video upload fails.
-- **One stage, one story.** The 14-second video is a single scene, not a
+- **A cartoon card, one layout per format.** Every post used to render
+  through one template, so every card was the same boxes and arrows. Now
+  the day's post format picks one of five layouts (spot, path, myth,
+  inside, review; `layout_of_format` in `templates/storyboard.yaml`), all
+  built around Shield, an original mascot drawn as one SVG body plus
+  swappable eyes, mouths, arms and props (`templates/mascot/`), combined
+  into named poses (`python scripts/mascot_sheet.py` renders all of them).
+  Facts on the card still come only from verified fields: the code rows
+  are bad_tf/good_tf after `terraform fmt`, the changed lines the G7-checked
+  code_diff. G7b checks the words: no number that is not a token of the
+  code (a "3" does not pass because the code says aws_s3), no stock
+  opener, a headline that does not start like the last ten, and in the
+  "which value passes?" table only values Checkov itself judged
+  (code_diff) or that the check's source -- with the base classes it
+  inherits from -- contains; anything else is UNKNOWN and the next rule.
+  Fonts (SIL OFL, `templates/fonts/`) are embedded as data: URIs and a
+  font that fails to load is an error, never a silent fallback.
+- **One stage, one story (classic card, until 2027-01-06).** The 14-second video is a single scene, not a
   before/after pair of panels: traffic floods through the open gate and the
   target is EXPOSED, the bad line is struck out and the fix types in,
   Checkov flips FAILED -> PASSED, then the same attack bursts on the closed
@@ -76,15 +98,17 @@ and re-run the proof: `checkov -d out/<date>/bad --check <ID>`.
   structure (a "Leaving/Exposing ..." hook, a "Checkov check CKV_X evaluates
   ..." paragraph, a "How do you ...?" closer) and topic (three SSH posts in
   a row, because every cloud's first P1 rule was SSH). So three mechanisms,
-  each aimed at one of those: five post formats in turn (attacker's
-  timeline, code review comment, one-line fix, myth vs fact, inside the
-  check), a selector that makes a recently covered topic wait within its
-  cloud, and G6b, which rejects the stock openers and the formula line and
+  each aimed at one of those: five post formats (attacker's timeline, code
+  review comment, one-line fix, myth vs fact, inside the check), taken
+  least recently used first and never two days running, each with its own
+  card layout; a selector that puts a fresh topic before the cloud
+  rotation, so a cloud with only recent topics left hands over to the
+  next; and G6b, which rejects the stock openers and the formula line and
   a post that opens or closes the way one of the last four did (four, not
   more: "Myth:" must not collide with the myth post one cycle earlier).
   Scenarios are allowed as long as they are plainly hypothetical; facts,
   numbers and names still are not.
-- **One focal point per beat.** The card has five regions (title, status,
+- **One focal point per beat (classic card).** The card has five regions (title, status,
   stage, code, log) and `templates/storyboard.yaml` names, for each beat,
   the one in focus and the ones that support it; every other region dims.
   The eye goes hook (the bad line) -> stage (attack) -> code (fix) ->
@@ -205,11 +229,18 @@ schemas/                  content + diagram JSON schemas
 src/select_rule.py        catalog + state -> ordered candidates
 src/generate.py           LLM calls, repair loop, rule fallback
 src/gates.py              G1-G7
-src/render.py             G8: spec -> story HTML -> MP4 + PNG (Playwright)
+src/render.py             G8: spec -> card HTML -> MP4 + PNG (Playwright)
 src/icons.py              verify icon packs, extract the mapped icons
 src/publish.py            stage, LinkedIn, Facebook
-templates/story.html      the scene: layout, states and motion
-templates/storyboard.yaml beats, focus, timings, palette, scene kits
+templates/storyboard.yaml every timing, colour, size and kit; layouts, poses
+templates/cartoon/        _base + partials, one template per layout
+templates/mascot/         Shield: body.svg + eyes/ mouth/ arms/ props/
+templates/fonts/          Fredoka, Nunito, JetBrains Mono (SIL OFL)
+templates/story.html      the classic card (--theme classic, until 2027-01-06)
+src/cartoon.py            verified bundle -> rows/steps/table a layout draws
+src/mascot.py             poses + track -> animated, seekable SVG
+scripts/mascot_sheet.py   every pose on one contact sheet
+prompts/layouts/          per-layout card brief with an example
 icons/vendor/             extracted icons (gitignored)
 tests/                    unit tests + S3 fixture end-to-end
 out/<date>/               published bundles: bad/ good/ card.png post.txt meta.json

@@ -16,6 +16,10 @@ to the next rule instead of burning a repair on it.
   G6b fresh         no stock opener or formula line; does not open or
                     close the way the last few posts did
   G7  diagram       schema, distinct role labels, code_diff copied from the code
+  G7b cartoon       the layout's fields present, accent inside the headline, no
+                    number that is not in the code, no stock opener, value
+                    table evidenced by Checkov or the check source, headline
+                    does not start like a recent one
   G8  render        the spec fits the 1200x1500 card (in render.py)
 """
 
@@ -418,3 +422,115 @@ def gate_diagram(spec: dict, bad_tf: str, good_tf: str) -> None:
             raise GateFailure(gate, f"code_diff line {line!r} does not appear in {side}")
     if signs != {"-", "+"}:
         raise GateFailure(gate, "code_diff needs at least one '-' and one '+' line")
+
+
+# --------------------------------------------------------------------------
+# G7b cartoon card text
+# --------------------------------------------------------------------------
+
+# Fields each layout draws. The schema keeps them optional (one schema for
+# all layouts) so this gate can say plainly which one is missing.
+LAYOUT_FIELDS = {
+    "spot": ("bubble_bad", "bubble_good"),
+    "path": ("steps",),
+    "myth": ("myth", "fact"),
+    "inside": ("value_table",),
+    "review": ("bubble_bad", "bubble_good"),
+}
+# Text drawn on the card, checked for invented numbers.
+CARD_TEXT = ("headline", "sub", "bubble_bad", "bubble_good", "myth", "fact")
+# Names that contain a digit without being a number anyone could invent.
+TECH_NAMES = {"s3", "ec2", "ipv4", "ipv6", "http/2", "tls1.2", "tls1.3", "sha256",
+              "sha-256", "aes256", "aes-256", "imdsv1", "imdsv2", "oauth2", "k8s"}
+RECENT_HEADLINES = 10
+_DIGIT_TOKEN = re.compile(r"\S*\d\S*")
+_CODE_TOKEN = re.compile(r"[\w./:*-]*\d[\w./:*-]*")
+_NUMBER = re.compile(r"(?<!\w)\d+(?:\.\d+)*")      # not the 3 of "s3"
+
+
+def code_numbers(code: str) -> set[str]:
+    """Every digit-bearing token of the code, whole ("10.0.0.0/16") and as
+    its number runs ("10.0.0.0", "16"). Whole tokens, not substrings: a
+    "3" on the card must not pass because the code says aws_s3_bucket."""
+    tokens = {_strip_token(t).lower() for t in _CODE_TOKEN.findall(code)}
+    return tokens | set(_NUMBER.findall(code))
+
+
+def _strip_token(token: str) -> str:
+    return token.strip(".,;:!?'\"()[]{}")
+
+
+def _value_of(line: str) -> str:
+    """'key = value' -> value without quotes; anything else -> ''."""
+    if "=" not in line:
+        return ""
+    # ["0.0.0.0/0"] and "0.0.0.0/0" are the same value on the card.
+    return line.split("=", 1)[1].strip().strip("[]").strip().strip('"').lower()
+
+
+def gate_cartoon(spec: dict, bad_tf: str, good_tf: str, source_code: str = "",
+                 recent_headlines: list[str] = ()) -> None:
+    """G7b: the cartoon card's words are as checked as its code.
+
+    Run after G7 (schema, code_diff copied from the code) on a spec whose
+    layout the pipeline has set from today's post format.
+    """
+    gate = "G7b cartoon"
+    layout = spec.get("layout")
+    if layout not in LAYOUT_FIELDS:
+        raise GateFailure(gate, f"unknown layout {layout!r}", repairable=False)
+    missing = [f for f in LAYOUT_FIELDS[layout] if not spec.get(f)]
+    if missing:
+        raise GateFailure(gate, f"today's layout is {layout!r}, which draws {missing}; "
+                          "add them")
+
+    headline = spec["headline"]
+    if spec["headline_accent"] not in headline:
+        raise GateFailure(gate, f"headline_accent {spec['headline_accent']!r} must be copied "
+                          f"exactly from the headline {headline!r}")
+
+    # A number on the card must be one the code really has: a port, a CIDR,
+    # a TLS version. Anything else is an invented statistic.
+    code = code_numbers(bad_tf + "\n" + good_tf)
+    texts = {f: spec[f] for f in CARD_TEXT if spec.get(f)}
+    texts.update({f"steps[{i}]": t for i, t in enumerate(spec.get("steps") or [])})
+    for field, text in texts.items():
+        for raw in _DIGIT_TOKEN.findall(text):
+            token = _strip_token(raw).lower()
+            if token and token not in code and token not in TECH_NAMES:
+                raise GateFailure(gate, f"{field} has the number {raw!r}, which is not in "
+                                  "the Terraform; only numbers from the code may appear")
+    for field in ("headline", "bubble_bad", "bubble_good"):
+        if spec.get(field) and STOCK_OPENERS.match(spec[field].strip()):
+            raise GateFailure(gate, f"{field} opens with a stock word: {spec[field][:40]!r}")
+
+    if layout == "inside":
+        _check_value_table(spec, source_code)
+
+    words = _words(headline, 3)
+    for other in recent_headlines:
+        if other and _words(other, 3) == words:
+            raise GateFailure(gate, f"headline starts like a recent post's ({other!r}); "
+                              "open with different words")
+
+
+def _check_value_table(spec: dict, source_code: str) -> None:
+    """Every value is evidenced: Checkov ran it (code_diff, G4/G5), or the
+    check's source (with its bases) contains it. Otherwise the model is
+    guessing, which no repair can fix: UNKNOWN, next rule."""
+    gate = "G7b cartoon"
+    proven = {}
+    for line in spec["code_diff"]:
+        value = _value_of(line[2:])
+        if value:
+            proven.setdefault(value, "FAIL" if line[0] == "-" else "PASS")
+    source = source_code.lower()
+    for row in spec["value_table"]:
+        value = row["value"].strip().strip("[]").strip().strip('"').lower()
+        if value in proven:
+            if row["result"] != proven[value]:
+                raise GateFailure(gate, f"value_table says {row['value']!r} -> {row['result']}, "
+                                  f"but Checkov showed it {proven[value]}s")
+        elif not value or value not in source:
+            raise GateFailure(gate, f"UNKNOWN: value_table value {row['value']!r} is neither in "
+                              "code_diff nor in the check's source code", repairable=False)

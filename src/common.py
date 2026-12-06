@@ -207,3 +207,32 @@ def check_source_code(source_url: str, limit: int = 6000) -> str:
         if path.exists():
             return path.read_text(encoding="utf-8", errors="replace")[:limit]
     return ""
+
+
+_CHECKOV_IMPORT = re.compile(r"^from (checkov\.[\w.]+) import ", re.M)
+
+
+def check_source_with_bases(source_url: str, limit: int = 12000) -> str:
+    """The check's source plus the checkov base classes it imports.
+
+    Most checks inherit their pass/fail values: CKV_AWS_53's file names
+    only the key it inspects, and BaseResourceValueCheck supplies the
+    expected value. Facts about values (the "inside the check" layout)
+    must come from the code that decides them, so the model gets, and
+    gate G7b checks against, the same text: the check, then its bases.
+    """
+    import checkov
+
+    source = check_source_code(source_url, limit)
+    if not source:
+        return ""
+    base = Path(checkov.__file__).resolve().parent.parent
+    parts = [source]
+    for module in dict.fromkeys(_CHECKOV_IMPORT.findall(source)):
+        if ".checks." not in f".{module}." and "base" not in module:
+            continue                      # enums, models, utils: not pass/fail logic
+        path = base / Path(*module.split(".")).with_suffix(".py")
+        if path.exists():
+            parts.append(f"# --- base: {module} ---\n"
+                         + path.read_text(encoding="utf-8", errors="replace"))
+    return "\n\n".join(parts)[:limit]

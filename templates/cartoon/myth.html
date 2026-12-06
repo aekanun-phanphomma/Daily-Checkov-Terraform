@@ -1,0 +1,46 @@
+{#- MYTH (format: myth vs fact). A grey Myth card, crossed out when the
+    white Fact card is revealed under it, then the code diff. Shield shrugs
+    at the myth and gives a thumbs-up at the fact. -#}
+{% extends "cartoon/_base.html" %}
+{% import "cartoon/_cards.html" as cards with context %}
+
+{% block style %}
+  {{ cards.style() }}
+  .claim { display: flex; flex-direction: column; gap: calc(var(--gap) * .6); }
+  .myth { background: var(--mist); }
+  .myth .txt { position: relative; color: var(--muted); }
+  /* Crossed out on reveal: two strokes drawn across the myth card. */
+  .cross { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .cross path { fill: none; stroke: var(--risk); stroke-width: 7; stroke-linecap: round;
+                vector-effect: non-scaling-stroke; }
+  /* Revealed left to right with a clip: a dash-draw does not survive the
+     non-uniform scaling of a card-shaped viewBox. */
+  .cross { animation: wipe var(--d-strike) var(--t-strike) ease-in both; }
+  @keyframes wipe { from { clip-path: inset(-10% 100% -10% -10%); } to { clip-path: inset(-10% -10% -10% -10%); } }
+  .fact { animation: fact-in var(--d-pop-in) var(--t-strike) cubic-bezier(.3, 1.4, .5, 1) both; }
+  @keyframes fact-in { from { opacity: 0; transform: translateY(16px) scale(.96); } to { opacity: 1; transform: none; } }
+  .myth-fix { margin-top: calc(var(--gap) * .6); }
+{% endblock %}
+
+{% block content %}
+<div class="grid">
+  <div class="card claim myth">
+    <span><span class="label" data-fit>Myth</span></span>
+    <span class="txt" data-fit data-max-lines="3">{{ s.myth }}</span>
+    <svg class="cross" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path d="M4 10 L96 90"/><path d="M96 10 L4 90"/>
+    </svg>
+  </div>
+  <div class="slot handover-out" style="grid-column: 2; grid-row: 1 / span 2">
+    {{ mascot.draw(s.mascot, s.box.width) }}
+  </div>
+  <div class="card claim fact" style="grid-row: 2">
+    <span><span class="label safe" data-fit>Fact</span></span>
+    <span data-fit data-max-lines="3">{{ s.fact }}</span>
+  </div>
+  <div class="slot handover-in" style="grid-column: 2; grid-row: 2 / span 2">
+    {{ mascot.draw(s.mascot_after, s.box.width) }}
+  </div>
+  <div class="myth-fix" style="grid-row: 3">{{ cards.fixbox(s.diff) }}</div>
+</div>
+{% endblock %}
