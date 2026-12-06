@@ -1,0 +1,36 @@
+<!doctype html>
+{#- Contact sheet of every pose (scripts/mascot_sheet.py). Same tokens and
+    mascot styles as the cards, so the sheet shows exactly what posts get. -#}
+{% import "cartoon/_mascot.html" as mascot with context %}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  {% include "cartoon/_tokens.html" %}
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); padding: var(--page-top) var(--page-x);
+         font: var(--type-body); width: {{ width }}px; }
+  h1 { font: var(--type-badge); margin-bottom: var(--gap); }
+  .sheet { display: grid; grid-template-columns: repeat({{ columns }}, 1fr); gap: var(--gap); }
+  .cell { background: var(--card); border: var(--border) solid var(--ink); border-radius: var(--radius);
+          box-shadow: var(--shadow-sm) var(--shadow-sm) 0 var(--ink); padding: var(--card-pad);
+          display: flex; flex-direction: column; align-items: center; gap: calc(var(--gap) * .5); }
+  .cell .mascot { padding: 0 24px; }
+  .name { font: var(--type-label); }
+  .parts { font: var(--type-foot); color: var(--faint); text-align: center; }
+  {{ mascot.style() }}
+</style>
+</head>
+<body>
+  <h1>Shield: every pose shares one body ({{ poses|length }} poses)</h1>
+  <div class="sheet">
+    {% for p in poses %}
+    <div class="cell">
+      {{ mascot.draw(p.svg, cell) }}
+      <span class="name">{{ p.name }}</span>
+      <span class="parts">{{ p.parts }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</body>
+</html>

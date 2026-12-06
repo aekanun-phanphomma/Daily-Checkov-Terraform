@@ -33,28 +33,65 @@ import sys
 from pathlib import Path
 
 from common import (OUT_DIR, PROMPTS_DIR, REPO_ROOT, CheckInfo, Rule, check_source_code,
-                    checkov_checks, entry_for, extra_posts_allowed, load_catalog,
-                    load_state, log,
+                    check_source_with_bases, checkov_checks, entry_for,
+                    extra_posts_allowed, load_catalog, load_state, log, read_json,
                     setup_logging, today, write_json)
-from gates import (PROVIDERS, GateFailure, gate_bad_fails, gate_diagram,
-                   gate_good_passes, gate_post, gate_safety, gate_schema,
+from gates import (PROVIDERS, RECENT_HEADLINES, GateFailure, gate_bad_fails, gate_cartoon,
+                   gate_diagram, gate_good_passes, gate_post, gate_safety, gate_schema,
                    gate_terraform, providers_tf, require_guideline)
 from llm import LLM, LLMUnavailable
-from render import CanvasOverflow, render_card
+from render import THEMES, CanvasOverflow, render_card
 from select_rule import ordered_candidates
 
 MAX_REPAIRS = 2
 MAX_RULES_PER_RUN = 3
-# Post formats (prompts/formats/<name>.md), taken in turn by post count so
-# no two consecutive posts share a structure. Order mixes long and short.
+# Post formats (prompts/formats/<name>.md). Order mixes long and short and
+# breaks ties in the rotation below.
 FORMATS = ("timeline", "review", "oneline", "myth", "inside")
 # G6b compares against this many recent posts. Kept below len(FORMATS):
 # a format's own fixed opening ("Myth:") must not trip it a cycle later.
 RECENT_POSTS = len(FORMATS) - 1
+# The day's format also picks the card layout (storyboard.yaml).
+LAYOUT_OF_FORMAT = THEMES["cartoon"]["layout_of_format"]
+DEFAULT_THEME = "cartoon"
+
+
+def format_history(state: dict) -> list[str | None]:
+    """The format of every post, oldest first.
+
+    State entries record it from the redesign on; older ones are read from
+    their bundle's meta.json (out/<date>/), which has carried it since the
+    formats were introduced. Unknown stays None.
+    """
+    history = []
+    for post in state["posts"]:
+        fmt = post.get("format")
+        if not fmt:
+            meta = OUT_DIR / post["date"] / "meta.json"
+            fmt = read_json(meta).get("format") if meta.exists() else None
+        history.append(fmt)
+    return history
 
 
 def post_format(state: dict) -> str:
-    return FORMATS[len(state["posts"]) % len(FORMATS)]
+    """Least recently used format, never yesterday's.
+
+    Taking the format unused for longest means each of the five appears at
+    least once in any five consecutive posts (so within every 7), and two
+    days running can never share a format -- whatever the history, even
+    after a manual extra post or a deleted entry, which the old
+    count-modulo rotation could not promise.
+    """
+    history = format_history(state)
+    last_used = {f: max((i for i, h in enumerate(history) if h == f), default=-1)
+                 for f in FORMATS}
+    previous = history[-1] if history else None
+    return min((f for f in FORMATS if f != previous),
+               key=lambda f: (last_used[f], FORMATS.index(f)))
+
+
+def recent_headlines(state: dict, n: int = RECENT_HEADLINES) -> list[str]:
+    return [p["headline"] for p in state["posts"][-n:] if p.get("headline")]
 
 
 def recent_posts(n: int = RECENT_POSTS) -> list[str]:
@@ -116,10 +153,14 @@ class Attempt:
     """One rule's run through the gates, with a shared repair budget."""
 
     def __init__(self, rule: Rule, info: CheckInfo, llm: LLM, catalog: list[Rule],
-                 bundle: Path, fmt: str = FORMATS[0], recent: list[str] = ()):
+                 bundle: Path, fmt: str = FORMATS[0], recent: list[str] = (),
+                 headlines: list[str] = (), series: int | None = None,
+                 theme: str = DEFAULT_THEME):
         self.rule, self.info, self.llm = rule, info, llm
         self.catalog, self.bundle = catalog, bundle
         self.format, self.recent = fmt, list(recent)
+        self.layout = LAYOUT_OF_FORMAT[fmt]
+        self.headlines, self.series, self.theme = list(headlines), series, theme
         self.repairs_left = MAX_REPAIRS
         self.log: list[dict] = []
 
@@ -176,17 +217,30 @@ class Attempt:
             provider_source=provider["source"], provider_version=provider["version"],
         ), self.check_content)
 
+        # The check plus the base classes it inherits its values from: the
+        # model writes the card from it, and G7b checks the card against it.
+        source = check_source_with_bases(self.info.source_url)
+
         def check_diagram(spec: dict) -> dict:
+            spec["layout"] = self.layout          # the pipeline's choice, not the model's
             gate_diagram(spec, content["bad_tf"], content["good_tf"])
+            if self.theme == "cartoon":
+                gate_cartoon(spec, content["bad_tf"], content["good_tf"], source,
+                             self.headlines)
             try:
-                render_card(spec, self.rule.to_dict(), self.bundle)     # G8
+                render_card(spec, self.rule.to_dict(), self.bundle, theme=self.theme,
+                            series=self.series, content=content)            # G8
             except CanvasOverflow as exc:
                 raise GateFailure("G8 render", str(exc))
             return spec
 
         diagram = self.ask("diagram", fill(
-            prompt("diagram"), check_id=self.rule.id,
+            prompt("diagram"),
+            # First, so the placeholders inside the layout brief are filled too.
+            layout_brief=prompt(f"layouts/{self.layout}"),
+            layout=self.layout, check_id=self.rule.id,
             check_name=self.info.check_name,
+            source_code=source or "UNAVAILABLE",
             bad_tf=content["bad_tf"], good_tf=content["good_tf"],
         ), check_diagram)
 
@@ -198,6 +252,9 @@ class Attempt:
             "source_url": self.info.source_url,
             "guideline_url": self.guideline,
             "format": self.format,
+            "layout": self.layout,
+            "theme": self.theme,
+            "series": self.series,
             "model": self.llm.model_used,
             "llm_calls": self.llm.calls,
             "repairs_used": MAX_REPAIRS - self.repairs_left,
@@ -218,6 +275,9 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dir", default="out/today")
     parser.add_argument("--rule", help="force one check id (testing)")
+    # The classic card stays available for a month after the switch-over
+    # (until 2027-01-06), then story.html and this flag go.
+    parser.add_argument("--theme", choices=sorted(THEMES), default=DEFAULT_THEME)
     args = parser.parse_args()
 
     date = today()
@@ -250,7 +310,8 @@ def main() -> int:
             continue
         log.info("trying %s (%s, %s)", rule.id, rule.cloud, rule.resource)
         attempt = Attempt(rule, info, LLM(system, os.environ.get("LLM_FIXTURE_DIR")),
-                          catalog, bundle, post_format(state), recent_posts())
+                          catalog, bundle, post_format(state), recent_posts(),
+                          recent_headlines(state), len(state["posts"]) + 1, args.theme)
         try:
             meta = attempt.run()
         except LLMUnavailable as exc:

@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:JBM;font-weight:500;src:url(../../../templates/fonts/jetbrains-mono-latin-500-normal.woff2)}*{margin:0;padding:0;box-sizing:border-box}html,body{width:1200px;height:1500px;overflow:hidden}</style><style>
+@font-face{font-family:F;font-weight:600;src:url(../../../templates/fonts/fredoka-latin-600-normal.woff2)}
+@font-face{font-family:F;font-weight:700;src:url(../../../templates/fonts/fredoka-latin-700-normal.woff2)}
+@font-face{font-family:N;font-weight:600;src:url(../../../templates/fonts/nunito-latin-600-normal.woff2)}
+@font-face{font-family:N;font-weight:800;src:url(../../../templates/fonts/nunito-latin-800-normal.woff2)}
+:root{--ink:#1d1b26}
+body{background:#fdf3e1;color:var(--ink);font-family:N;padding:80px 84px;position:relative;
+ background-image:radial-gradient(#f1dfbf 2.2px,transparent 2.4px);background-size:34px 34px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.badge{font:700 22px F;background:#fff;border:3.5px solid var(--ink);border-radius:99px;padding:8px 18px;box-shadow:4px 4px 0 var(--ink)}
+.badge.o{background:#ffcf4a}
+h1{font:700 86px/1.02 F;letter-spacing:-.01em;margin-top:56px;max-width:820px}
+h1 .r{color:#ff5a3c}
+.sub{font:600 28px/1.4 N;color:#5b5568;margin-top:22px;max-width:900px}
+.code{margin-top:44px;background:#2b2838;border:4px solid var(--ink);border-radius:30px;box-shadow:8px 8px 0 var(--ink);padding:30px 0;position:relative}
+pre{font:500 28px/1.7 JBM;color:#ece8f6}
+.l{display:block;white-space:pre}
+.n{display:inline-block;width:70px;text-align:right;padding-right:26px;color:#6c6680}
+.k{color:#ffb86b}.s{color:#b6f09c}.a{color:#9cc8ff}
+.hl{background:rgba(255,90,60,.25)}
+.hl .n{color:#ff8a70}
+.mascot{position:absolute;right:70px;top:1010px;width:270px}
+.bubble{position:absolute;right:360px;top:1080px;background:#fff;border:3.5px solid var(--ink);border-radius:26px;padding:16px 22px;font:800 24px/1.25 N;box-shadow:4px 4px 0 var(--ink);max-width:330px}
+.bubble:after{content:"";position:absolute;right:-34px;top:30px;border:12px solid transparent;border-left:20px solid var(--ink)}
+.foot{position:absolute;left:84px;right:84px;bottom:74px;display:flex;justify-content:space-between;align-items:center}
+.cta{font:700 36px F;background:#ff5a3c;color:#fff;border:4px solid var(--ink);border-radius:99px;padding:14px 30px;box-shadow:5px 5px 0 var(--ink)}
+.src{font:800 18px N;color:#8a8398;text-align:right;line-height:1.5}
+</style></head><body>
+<div class="top"><div class="badge">Checkov Daily #03</div><div class="badge o">AWS · CKV_AWS_24</div></div>
+<h1>Uh oh. Port 22 is<br>open to <span class="r">everyone.</span></h1>
+<p class="sub">This Terraform is valid. Checkov still says no. Can you find the line?</p>
+<svg class="mascot" viewBox="0 0 300 330" xmlns="http://www.w3.org/2000/svg">
+ <g stroke="#1d1b26" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="150" cy="312" rx="92" ry="12" fill="#1d1b26" opacity=".12" stroke="none"/>
+  <path d="M60 128 L30 168" fill="none"/><path d="M240 128 L272 96" fill="none"/>
+  <circle cx="276" cy="90" r="13" fill="#ffcf4a"/>
+  <path d="M150 34 C112 56 82 62 54 62 L54 156 C54 226 104 272 150 296 C196 272 246 226 246 156 L246 62 C218 62 188 56 150 34Z" fill="#7cc4ff"/>
+  <path d="M150 34 C188 56 218 62 246 62 L246 156 C246 226 196 272 150 296Z" fill="#5aa9ec" stroke="none"/>
+  <path d="M150 34 C112 56 82 62 54 62 L54 156 C54 226 104 272 150 296 C196 272 246 226 246 156 L246 62 C218 62 188 56 150 34Z" fill="none"/>
+  <ellipse cx="116" cy="150" rx="17" ry="22" fill="#fff"/><ellipse cx="184" cy="150" rx="17" ry="22" fill="#fff"/>
+  <circle cx="120" cy="156" r="8" fill="#1d1b26" stroke="none"/><circle cx="188" cy="156" r="8" fill="#1d1b26" stroke="none"/>
+  <path d="M96 118 L128 126" fill="none"/><path d="M204 118 L172 126" fill="none"/>
+  <ellipse cx="150" cy="214" rx="20" ry="16" fill="#ff5a3c"/>
+  <circle cx="92" cy="194" r="11" fill="#ff9fb0" stroke="none" opacity=".8"/><circle cx="208" cy="194" r="11" fill="#ff9fb0" stroke="none" opacity=".8"/>
+  <path d="M30 168 L18 178" fill="none"/>
+ </g>
+</svg>
+<div class="bubble">Psst… one line here lets any IPv4 address knock!</div>
+<div class="code"><pre><span class="l"><span class="n">1</span><span class="k">resource</span> <span class="s">"aws_security_group"</span> <span class="s">"bastion"</span> {</span><span class="l"><span class="n">2</span>  <span class="a">name</span>   = <span class="s">"bastion-sg"</span></span><span class="l"><span class="n">3</span>  <span class="a">vpc_id</span> = aws_vpc.main.id</span><span class="l"><span class="n">4</span>  <span class="k">ingress</span> {</span><span class="l"><span class="n">5</span>    <span class="a">from_port</span>   = 22</span><span class="l"><span class="n">6</span>    <span class="a">to_port</span>     = 22</span><span class="l"><span class="n">7</span>    <span class="a">protocol</span>    = <span class="s">"tcp"</span></span><span class="l"><span class="n">8</span>    <span class="a">cidr_blocks</span> = [<span class="s">"0.0.0.0/0"</span>]</span><span class="l"><span class="n">9</span>  }</span><span class="l"><span class="n">10</span>}</span></pre></div>
+<div class="foot"><div class="cta">Swipe for the fix →</div><div class="src">verified with Checkov<br>github.com/aekanun-phanphomma</div></div>
+</body></html>

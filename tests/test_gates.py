@@ -143,3 +143,95 @@ def test_fresh_post_passes_with_and_without_history():
     post = "One wildcard in source_address_prefix.\n\nStep 1: a scan.\n\nWould your pipeline stop it?"
     gate_fresh(post, RECENT)
     gate_fresh(post, [])
+
+
+# G7b: the cartoon card's words.
+from gates import LAYOUT_FIELDS, gate_cartoon  # noqa: E402
+
+SOURCE = "class S3BlockPublicACLs: def get_inspected_key(self): return 'block_public_acls'"
+
+
+def cartoon(layout="spot", **changes):
+    spec = copy.deepcopy(DIAGRAM)
+    spec.update(layout=layout, **changes)
+    return spec
+
+
+def g7b(spec, recent=()):
+    gate_cartoon(spec, CONTENT["bad_tf"], CONTENT["good_tf"], SOURCE, list(recent))
+
+
+def test_fixture_passes_g7b_in_every_layout():
+    for layout in LAYOUT_FIELDS:
+        g7b(cartoon(layout))
+
+
+@pytest.mark.parametrize("layout, field", [(lay, f) for lay, fs in LAYOUT_FIELDS.items() for f in fs])
+def test_each_layout_requires_its_fields(layout, field):
+    spec = cartoon(layout)
+    spec.pop(field)
+    assert field in fails(g7b, spec)
+
+
+def test_headline_accent_must_be_inside_the_headline():
+    assert "headline_accent" in fails(g7b, cartoon(headline_accent="nobody."))
+
+
+@pytest.mark.parametrize("field, text", [
+    ("headline", "90% of buckets leak like everyone."),
+    # "3" is inside aws_s3_bucket: numbers match whole tokens, not substrings.
+    ("bubble_bad", "This lets 3 million people read it!"),
+    ("sub", "Fixed in 5 minutes, flagged in 2."),
+])
+def test_numbers_not_in_the_code_are_rejected(field, text):
+    assert "number" in fails(g7b, cartoon(**{field: text}))
+
+
+def test_numbers_from_the_code_and_tech_names_are_fine():
+    g7b(cartoon(bubble_bad="S3 lets IPv4 clients in when this is false!"))
+    sg_bad = 'resource "aws_security_group" "x" {\n  ingress {\n    from_port = 22\n  }\n}\n'
+    spec = cartoon(headline="Uh oh. Port 22 is open to everyone.")
+    gate_cartoon(spec, sg_bad, sg_bad, SOURCE, [])
+
+
+def test_steps_are_checked_for_numbers_too():
+    spec = cartoon("path")
+    spec["steps"][1] = "Within 4 hours a scanner finds the bucket"
+    assert "steps[1]" in fails(g7b, spec)
+
+
+@pytest.mark.parametrize("field", ["headline", "bubble_bad", "bubble_good"])
+def test_stock_openers_are_rejected(field):
+    spec = cartoon(**{field: "Leaving this flag off exposes data."})
+    if field == "headline":
+        spec["headline_accent"] = "exposes data."
+    assert "stock word" in fails(g7b, spec)
+
+
+def test_value_table_values_need_evidence():
+    # From code_diff (Checkov judged them) -> fine; the result must agree.
+    g7b(cartoon("inside"))
+    wrong = cartoon("inside", value_table=[{"value": "false", "result": "PASS"},
+                                           {"value": "true", "result": "PASS"}])
+    assert "Checkov showed it FAIL" in fails(g7b, wrong)
+    # In the check source -> fine.
+    g7b(cartoon("inside", value_table=[{"value": "false", "result": "FAIL"},
+                                       {"value": "block_public_acls", "result": "PASS"}]))
+    # Neither -> UNKNOWN, not repairable: the next rule.
+    guessed = cartoon("inside", value_table=[{"value": "false", "result": "FAIL"},
+                                             {"value": "\"maybe\"", "result": "PASS"}])
+    assert "UNKNOWN" in fails(g7b, guessed, repairable=False)
+
+
+def test_headline_must_not_start_like_a_recent_one():
+    recent = ["One false flag leaks everything", "Another headline entirely"]
+    assert "recent post" in fails(g7b, cartoon(), recent)
+    g7b(cartoon(), ["One true flag", "False flags everywhere"])
+
+
+def test_diagram_schema_accepts_the_layout_set_by_the_pipeline():
+    spec = cartoon("myth")
+    gate_diagram(spec, CONTENT["bad_tf"], CONTENT["good_tf"])
+    assert spec["layout"] == "myth"
+    spec["layout"] = "poster"
+    assert "layout" in fails(gate_diagram, spec, CONTENT["bad_tf"], CONTENT["good_tf"])

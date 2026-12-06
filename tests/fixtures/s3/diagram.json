@@ -18,5 +18,28 @@
     "+ block_public_acls = true",
     "- ignore_public_acls = false",
     "+ ignore_public_acls = true"
+  ],
+  "headline": "One false flag opens the bucket to everyone.",
+  "headline_accent": "everyone.",
+  "sub": "This Terraform is valid. Checkov still says no. Can you find the line?",
+  "bubble_bad": "Psst... this flag lets public ACLs straight through!",
+  "bubble_good": "Now S3 rejects public ACLs. Phew!",
+  "steps": [
+    "A tool or teammate sets a public-read ACL on one object",
+    "S3 accepts it, because block_public_acls is false",
+    "An anonymous client requests the object over HTTPS",
+    "GetObject returns the data, no credentials needed"
+  ],
+  "myth": "The bucket is private, so an object ACL cannot expose anything.",
+  "fact": "S3 honours object ACLs on every request: one public-read ACL lets anyone read that object.",
+  "value_table": [
+    {
+      "value": "false",
+      "result": "FAIL"
+    },
+    {
+      "value": "true",
+      "result": "PASS"
+    }
   ]
 }

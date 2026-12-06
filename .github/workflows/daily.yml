@@ -61,16 +61,17 @@ jobs:
           pip install -r requirements.txt
           python -m playwright install --with-deps chromium
 
-      # Official AWS/Azure icons. Optional: without the variables, or if a
-      # pack's sha256 no longer matches catalog/icons.yaml, the card uses
-      # its neutral icons and the run only gets a warning annotation.
+      # Official AWS/Azure icons, used only by the classic card (--theme
+      # classic, kept until 2027-01-06). Optional: without the variables, or
+      # if a pack's sha256 no longer matches catalog/icons.yaml, the card
+      # uses its neutral icons and the run only gets a warning annotation.
       - name: Fetch cloud icon packs
         env:
           AWS_ICONS_URL: ${{ vars.AWS_ICONS_URL }}
           AZURE_ICONS_URL: ${{ vars.AZURE_ICONS_URL }}
         run: python src/icons.py fetch
 
-      - name: Generate and verify (gates G1-G8)
+      - name: Generate and verify (gates G1-G8, G7b)
         id: gen
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -80,7 +81,9 @@ jobs:
           # Passed through env, never interpolated into the script, so a
           # crafted input cannot inject shell.
           RULE: ${{ inputs.rule }}
-        run: python src/generate.py --dir out/today ${RULE:+--rule "$RULE"}
+        # Cartoon card since 2026-12-06. `--theme classic` renders the old
+        # story card; it is kept until 2027-01-06, then removed.
+        run: python src/generate.py --dir out/today --theme cartoon ${RULE:+--rule "$RULE"}
 
       - uses: actions/upload-artifact@v4
         if: steps.gen.outputs.generated == 'true'

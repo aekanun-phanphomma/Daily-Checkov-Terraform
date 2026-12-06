@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 330">
+<g>
+<!-- Shared by every pose: ground shadow, shield, shade, outline, cheeks.
+     Original character; adapted from docs/redesign/reference/mascot-worried.svg. -->
+<ellipse class="f-shadow" cx="150" cy="312" rx="92" ry="12"/>
+<path class="f-shield" d="M150 34 C112 56 82 62 54 62 L54 156 C54 226 104 272 150 296 C196 272 246 226 246 156 L246 62 C218 62 188 56 150 34Z"/>
+<path class="f-shade" d="M150 34 C188 56 218 62 246 62 L246 156 C246 226 196 272 150 296Z"/>
+<path class="m-outline" d="M150 34 C112 56 82 62 54 62 L54 156 C54 226 104 272 150 296 C196 272 246 226 246 156 L246 62 C218 62 188 56 150 34Z"/>
+<circle class="f-cheek" cx="92" cy="194" r="11"/>
+<circle class="f-cheek" cx="208" cy="194" r="11"/>
+</g>
+</svg>

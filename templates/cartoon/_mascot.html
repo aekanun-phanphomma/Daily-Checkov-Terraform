@@ -1,0 +1,30 @@
+{#- Shield, the mascot. src/mascot.py composes the SVG (parts + pose track
+    + keyframes); this partial only colours it from the tokens and places
+    it. Part files carry classes, never colours, so a palette change
+    recolours every pose at once. -#}
+
+{% macro style() %}
+  .mascot { position: relative; flex: none; }
+  .mascot-art { display: block; width: 100%; height: auto; overflow: visible;
+                fill: none; stroke: var(--ink); stroke-width: var(--mascot-stroke);
+                stroke-linejoin: round; stroke-linecap: round; }
+  /* Pop and tilt pivot at the feet (the ground shadow's centre). */
+  .mascot-art .m-tilt, .mascot-art .m-pop { transform-box: view-box; transform-origin: 150px 312px; }
+  .mascot-art .f-shield { fill: var(--shield); }
+  .mascot-art .f-shade  { fill: var(--shield-shade); stroke: none; }
+  .mascot-art .f-white  { fill: var(--card); }
+  .mascot-art .f-card   { fill: var(--card); }
+  .mascot-art .f-ink    { fill: var(--ink); stroke: none; }
+  .mascot-art .f-mouth  { fill: var(--risk); }
+  .mascot-art .f-cheek  { fill: var(--cheek); stroke: none; opacity: .8; }
+  .mascot-art .f-shadow { fill: var(--ink); stroke: none; opacity: .12; }
+  .mascot-art .f-sun    { fill: var(--sun); }
+  .mascot-art .f-safe   { fill: var(--safe); }
+  .mascot-art .f-glass  { fill: var(--card); fill-opacity: .45; }
+  .mascot-art .m-thick  { stroke-width: calc(var(--mascot-stroke) * 1.4); }
+  .mascot-art .m-thin   { stroke-width: calc(var(--mascot-stroke) * .7); }
+{% endmacro %}
+
+{% macro draw(markup, width, extra="") -%}
+<div class="mascot" style="width: {{ width }}px; {{ extra }}">{{ markup }}</div>
+{%- endmacro %}

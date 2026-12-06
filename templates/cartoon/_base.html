@@ -1,0 +1,88 @@
+<!doctype html>
+{#- Shared frame of every cartoon layout (docs/redesign/PLAN.md section 6):
+    dot-grid page, top badges, headline + sub, the layout's content, then
+    the CTA pill and the "verified with Checkov" footer.
+
+    Every colour, size, border, shadow and time is a token from
+    storyboard.yaml (see _tokens.html); nothing here is a design decision
+    of its own. Every text box carries data-fit so the renderer's overflow
+    check (G8) turns a too-long text into a repair. Motion is CSS only, so
+    render.py can pause and seek it frame by frame. -#}
+{% import "cartoon/_code.html" as code with context %}
+{% import "cartoon/_bubble.html" as bubble with context %}
+{% import "cartoon/_mascot.html" as mascot with context %}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  {% include "cartoon/_tokens.html" %}
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: {{ canvas.width }}px; height: {{ canvas.height }}px; overflow: hidden; }
+  body { position: relative; display: flex; flex-direction: column;
+         padding: var(--page-top) var(--page-x) var(--page-bottom);
+         background-color: var(--bg); color: var(--ink); font: var(--type-body);
+         /* Hard-edged dots: the stop just past the dot radius keeps it crisp. */
+         background-image: radial-gradient(var(--grid) var(--grid-dot), transparent calc(var(--grid-dot) + .2px));
+         background-size: var(--grid-step) var(--grid-step); }
+
+  /* Shape language: ink outline + hard offset shadow, nothing blurred. */
+  .ink-box { border: var(--border) solid var(--ink); background: var(--card); }
+  .shadow-sm { box-shadow: var(--shadow-sm) var(--shadow-sm) 0 var(--ink); }
+  .shadow-lg { box-shadow: var(--shadow-lg) var(--shadow-lg) 0 var(--ink); }
+
+  .top { display: flex; justify-content: space-between; align-items: center; flex: none; }
+  .badge { font: var(--type-badge); border-radius: var(--radius-pill); white-space: nowrap;
+           padding: var(--pill-y) var(--pill-x); }
+  .badge.sun { background: var(--sun); }
+
+  h1 { font: var(--type-headline); letter-spacing: -.01em; margin-top: var(--headline-top);
+       max-width: var(--headline-max); flex: none; }
+  h1 .accent { color: var(--accent); }
+  .sub { font: var(--type-sub); color: var(--muted); margin-top: var(--sub-top);
+         max-width: var(--sub-max); flex: none; }
+
+  /* Centred in the height the headline and footer leave, so a short
+     layout gets even breathing room instead of a dead band at the foot. */
+  .content { position: relative; margin-top: var(--block-top); flex: 1;
+             display: flex; flex-direction: column; justify-content: center; }
+
+  .foot { display: flex; justify-content: space-between; align-items: center; flex: none; }
+  .cta { font: var(--type-cta); color: var(--card); background: var(--risk); white-space: nowrap;
+         border: var(--border-strong) solid var(--ink); border-radius: var(--radius-pill);
+         padding: calc(var(--pill-y) * 1.75) calc(var(--pill-x) * 1.65);
+         box-shadow: var(--shadow-md) var(--shadow-md) 0 var(--ink);
+         animation: pulse var(--d-cta-pulse) var(--t-outro) ease-in-out both; }
+  @keyframes pulse { 50% { transform: scale(1.06); } }
+  .src { font: var(--type-foot); color: var(--faint); text-align: right; white-space: nowrap; }
+
+  /* Motions shared by the partials. */
+  @keyframes fade-in  { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+
+  {{ code.style() }}
+  {{ bubble.style() }}
+  {{ mascot.style() }}
+  {% block style %}{% endblock %}
+</style>
+</head>
+<body class="layout-{{ s.layout }}">
+  <header class="top">
+    <div class="badge ink-box shadow-sm" data-fit>Checkov Daily{% if series %} #{{ '%02d' % series }}{% endif %}</div>
+    <div class="badge ink-box shadow-sm sun" data-fit>{{ cloud|upper }} &middot; {{ check_id }}</div>
+  </header>
+
+  {% block headline %}
+  {% set h = s.headline_parts %}
+  <h1 data-fit data-max-lines="{{ theme.headline_lines }}">{{ h.before }}<span class="accent">{{ h.accent }}</span>{{ h.after }}</h1>
+  {% if s.sub %}<p class="sub" data-fit data-max-lines="{{ theme.sub_lines }}">{{ s.sub }}</p>{% endif %}
+  {% endblock %}
+
+  <main class="content">{% block content %}{% endblock %}</main>
+
+  <footer class="foot">
+    <div class="cta" data-fit>{% block cta %}{{ theme.cta }}{% endblock %}</div>
+    <div class="src" data-fit>verified with Checkov {{ checkov_version }}<br>{{ repo }}</div>
+  </footer>
+</body>
+</html>

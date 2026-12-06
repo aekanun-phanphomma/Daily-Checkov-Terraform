@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 330">
+<g>
+<path d="M14 210 V196 A12 12 0 0 1 38 196 V210"/>
+<rect class="f-safe" x="2" y="208" width="48" height="40" rx="9"/>
+<circle class="f-ink" cx="26" cy="226" r="5"/><path class="m-thin" d="M26 230 L26 238"/>
+</g>
+</svg>

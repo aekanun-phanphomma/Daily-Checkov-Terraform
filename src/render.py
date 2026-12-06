@@ -1,6 +1,7 @@
 """diagram.json -> HTML story -> animated MP4 + static PNG (1200x1500).
 
-    python src/render.py --dir out/today      # re-render an existing bundle
+    python src/render.py --dir out/today                  # re-render an existing bundle
+    python src/render.py --dir out/today --theme classic  # the old story card
 
 generate.py calls render_card() as the last gate (G8), so a spec whose
 labels do not fit the canvas goes back to the model as a repair instead of
@@ -12,7 +13,7 @@ only writes a small JSON spec, G7 checks it against the verified code, and
 the pixels come from a fixed template -- the same spec always renders the
 same image, and the image can never say something the code does not.
 
-The video is one 12-second story on one stage -- the attack gets through,
+The video is one 14-second story on one stage -- the attack gets through,
 the fix lands on the gate, the same attack bursts on it -- rather than two
 panels side by side, so the change happens where the viewer is already
 looking. Official AWS/Azure icons come from catalog/icons.yaml via
@@ -29,67 +30,81 @@ ffmpeg (bundled by imageio-ffmpeg, so local and CI use the same binary).
 from __future__ import annotations
 
 import argparse
+import base64
 import os
 import re
 import subprocess
 from importlib.metadata import version
+from functools import lru_cache
 from pathlib import Path
 
+import yaml
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
+import cartoon
 from common import REPO_ROOT, TEMPLATES_DIR, log, read_json, setup_logging
 from icons import for_rule
 
-WIDTH, HEIGHT = 1200, 1500
-FPS = 24
-DURATION = 12.0           # seconds; LinkedIn needs >= 3, feeds loop it anyway
-STILL_AT = 9.4            # the PNG is this moment: fixed, attack bursting, ally flowing
+# Every timing, colour and kit lives in templates/storyboard.yaml; this file
+# only derives what the template needs from it.
+STORYBOARD = yaml.safe_load((TEMPLATES_DIR / "storyboard.yaml").read_text(encoding="utf-8"))
+_CANVAS = STORYBOARD["canvas"]
+WIDTH, HEIGHT = _CANVAS["width"], _CANVAS["height"]
+FPS = _CANVAS["fps"]
+DURATION = float(_CANVAS["duration"])
+STILL_AT = float(_CANVAS["still_at"])
+TIMELINE = STORYBOARD["events"]
+KITS = STORYBOARD["kits"]
+KIT_OF_TOPIC = STORYBOARD["kit_of_topic"]
+THEMES = STORYBOARD["themes"]
+FONTS_DIR = TEMPLATES_DIR / "fonts"
 
-# When each beat starts, in seconds. The template turns these into CSS
-# variables (--t-attack, ...), so the whole storyboard lives here.
-TIMELINE = {
-    "attack": 1.0,        # traffic starts flowing through the open gate
-    "exposed": 2.0,       # EXPOSED stamp + stage shake
-    "fix": 4.8,           # bad line struck out
-    "type": 5.2,          # good line types in
-    "flip": 5.6,          # MISCONFIGURED -> FIXED, Checkov FAILED -> PASSED
-    "shield": 5.8,        # the gate closes
-    "safe": 6.3,          # attack bursts on the gate, ally path opens
-    "protected": 7.2,     # PROTECTED stamp
-    "outro": 10.4,        # verdict pulse
-}
-# Scene kits: what the log and the stamps say, per kind of fix. A security
-# group DENYs a request; encryption does not stop the read, it makes the
-# bytes useless; logging stops nothing, it makes the call visible. Drawing
-# all three as "blocked at the gate" would teach the wrong thing, so a kit
-# with blocks=False keeps the traffic flowing after the fix, muted.
-#   hit: attacker's verdict before   stop: after   ally: allowed source after
-KITS = {
-    "network":   dict(log="FLOW LOG", hit="ALLOW", stop="DENY", ally="ALLOW",
-                      bad="EXPOSED", good="PROTECTED", blocks=True),
-    "exposure":  dict(log="ACCESS LOG", hit="200 OK", stop="403", ally="200 OK",
-                      bad="EXPOSED", good="PROTECTED", blocks=True),
-    "identity":  dict(log="API AUDIT", hit="ALLOWED", stop="DENIED", ally="ALLOWED",
-                      bad="OVER-PRIVILEGED", good="LEAST PRIVILEGE", blocks=True),
-    "secrets":   dict(log="WHO CAN READ IT", hit="PLAINTEXT", stop="REDACTED", ally="RESOLVED",
-                      bad="LEAKED", good="PROTECTED", blocks=True),
-    "metadata":  dict(log="IMDS CALLS", hit="200 CREDS", stop="401", ally="200 TOKEN",
-                      bad="EXPOSED", good="PROTECTED", blocks=True),
-    "crypto":    dict(log="RAW READS", hit="READABLE", stop="CIPHERTEXT", ally="DECRYPTED",
-                      bad="READABLE", good="ENCRYPTED", blocks=False),
-    "transport": dict(log="ON THE WIRE", hit="PLAINTEXT", stop="ENCRYPTED", ally="TLS",
-                      bad="SNIFFABLE", good="ENCRYPTED", blocks=False),
-    "audit":     dict(log="AUDIT TRAIL", hit="NOT LOGGED", stop="LOGGED", ally="LOGGED",
-                      bad="UNSEEN", good="RECORDED", blocks=False),
-}
-KIT_OF_TOPIC = {
-    "network-ingress": "network", "network-segmentation": "network", "hardening": "network",
-    "public-exposure": "exposure", "access-control": "exposure",
-    "data-protection": "exposure", "supply-chain": "exposure",
-    "iam-wildcard": "identity", "key-management": "identity",
-    "secrets": "secrets", "instance-metadata": "metadata",
-    "encryption-at-rest": "crypto", "transport-security": "transport", "logging": "audit",
-}
+
+def focus_keyframes(board: dict = STORYBOARD) -> dict[str, list[tuple[float, float]]]:
+    """Opacity of each region over the whole video, as (percent, opacity) stops.
+
+    Each beat names the region in focus and the ones that support it; every
+    other region rests, dimmed. At a beat change the opacity ramps from the
+    old level to the new one, so the eye is led, never cut.
+    """
+    focus, duration = board["focus"], float(board["canvas"]["duration"])
+    regions, levels, ramp = focus["regions"], focus["levels"], focus["ramp"]
+    stops: dict[str, list[tuple[float, float]]] = {r: [] for r in regions}
+    prev: dict[str, float] | None = None
+    for beat in board["beats"]:
+        level = {r: levels["rest"] for r in regions}
+        for r in beat.get("support", []):
+            level[r] = levels["support"]
+        for r in regions if beat["focus"] == "all" else beat["focus"]:
+            level[r] = levels["focus"]
+        for r in regions:
+            if prev is None:
+                stops[r].append((0.0, level[r]))
+            else:
+                stops[r].append((beat["at"], prev[r]))
+                stops[r].append((min(beat["at"] + ramp, duration), level[r]))
+        prev = level
+    pct = lambda t: round(100 * t / duration, 3)  # noqa: E731
+    return {r: [(pct(t), o) for t, o in s] + [(100.0, s[-1][1])] for r, s in stops.items()}
+
+
+def packet_schedule(board: dict = STORYBOARD) -> dict[str, list[float]]:
+    """Start time of every packet. The flood stops before the fix beat so
+    nothing moves on the dimmed stage while the code has the focus."""
+    ev, gap = board["events"], board["packets"]
+    end = float(board["canvas"]["duration"])
+    fix_beat = next(b["at"] for b in board["beats"] if b["name"] == "fix")
+
+    def span(start: float, stop: float, step: float) -> list[float]:
+        return [round(start + i * step, 3) for i in range(int((stop - start) / step) + 1)]
+
+    return {
+        "flood": span(ev["attack"], fix_beat - 1.0, gap["flood"]),       # 1 s ride
+        "stopped": span(ev["safe"], end - 1.2, gap["stopped"]),
+        "allowed": span(ev["safe"] + 0.5, end - 1.4, gap["allowed"]),
+    }
+
+
 # Documentation-only ranges (RFC 5737): never someone's real address.
 ATTACKER_IPS = ["203.0.113.24", "198.51.100.7", "203.0.113.87", "192.0.2.45", "198.51.100.140"]
 
@@ -154,7 +169,9 @@ def build_story(spec: dict, rule: dict) -> dict:
     sources = ATTACKER_IPS if attacker["type"] == "internet" else [attacker["label"]] * 5
     # A long diff needs the room: the log shrinks, then goes, before the
     # card would overflow.
-    rows = 5 if len(spec["code_diff"]) <= 4 else (0 if ally else 3)
+    n = STORYBOARD["log_rows"]
+    rows = (n["short_diff"] if len(spec["code_diff"]) <= 4
+            else n["long_diff_with_ally"] if ally else n["long_diff"])
     after = ([(0, False), (None, True), (1, False), (2, False), (None, True)] if ally
              else [(i, False) for i in range(5)])
 
@@ -163,7 +180,9 @@ def build_story(spec: dict, rule: dict) -> dict:
     src_width = max(len(s) for s in [*sources, ally_src]) + 2
 
     def row(src: str) -> str:
-        return f"{src:<{src_width}}{spec['attack_label']:<30}→ {target['label']}"
+        # The action is in the log's title bar; repeating it on every row
+        # was the noisiest text on the card.
+        return f"{src:<{src_width}}→ {target['label']}"
 
     return {
         **spec,
@@ -190,27 +209,64 @@ def build_story(spec: dict, rule: dict) -> dict:
     }
 
 
-def render_html(spec: dict, rule: dict) -> str:
-    env = Environment(loader=FileSystemLoader(TEMPLATES_DIR),
-                      autoescape=select_autoescape(["html"]))
-    return env.get_template("story.html").render(
-        s=build_story(spec, rule), t=TIMELINE,
-        check_id=rule["id"],
-        cloud=rule["cloud"],
-        resource=rule["resource"],
-        checkov_version=version("checkov"),
-        repo="github.com/" + os.environ.get(
+def _env() -> Environment:
+    return Environment(loader=FileSystemLoader(TEMPLATES_DIR),
+                       autoescape=select_autoescape(["html"]))
+
+
+def _common(rule: dict) -> dict:
+    return {
+        "check_id": rule["id"],
+        "cloud": rule["cloud"],
+        "resource": rule["resource"],
+        "checkov_version": version("checkov"),
+        "repo": "github.com/" + os.environ.get(
             "GITHUB_REPOSITORY", "aekanun-phanphomma/Daily-Checkov-Terraform"),
-    )
+    }
+
+
+@lru_cache(maxsize=None)
+def _font_uri(file: str) -> str:
+    return "data:font/woff2;base64," + base64.b64encode((FONTS_DIR / file).read_bytes()).decode()
+
+
+def font_faces(theme: str) -> list[dict]:
+    """The theme's fonts as data: URIs.
+
+    render_media() loads the page with set_content(), which has no base URL,
+    so a relative url() would never resolve. Embedding keeps the render
+    deterministic and offline (CI never fetches a font).
+    """
+    return [{**f, "uri": _font_uri(f["file"])} for f in THEMES[theme].get("fonts", [])]
+
+
+def render_html(spec: dict, rule: dict, theme: str = "classic",
+                series: int | None = None, content: dict | None = None) -> str:
+    if theme == "cartoon":
+        cfg = THEMES["cartoon"]
+        s = cartoon.build(spec, rule, content or {}, cfg, DURATION)
+        return _env().get_template(f"{cfg['template_dir']}/{s['layout']}.html").render(
+            s=s, theme=cfg, fonts=font_faces("cartoon"), canvas=_CANVAS, accent=s["accent"],
+            series=series, **_common(rule))
+    return _env().get_template(THEMES["classic"]["template"]).render(
+        s=build_story(spec, rule), t=TIMELINE,
+        canvas=_CANVAS, palette=THEMES["classic"]["palette"],
+        focus=focus_keyframes(), packets=packet_schedule(), **_common(rule))
 
 
 class CanvasOverflow(RuntimeError):
     pass
 
 
-def render_card(spec: dict, rule: dict, bundle: Path, video: bool = True) -> Path:
-    """Write card.html (debugging), card.png and, unless disabled, card.mp4."""
-    html = render_html(spec, rule)
+def render_card(spec: dict, rule: dict, bundle: Path, video: bool = True,
+                theme: str = "classic", series: int | None = None,
+                content: dict | None = None) -> Path:
+    """Write card.html (debugging), card.png and, unless disabled, card.mp4.
+
+    The cartoon theme draws the verified code itself, so it needs content
+    (bad_tf / good_tf); the classic card only needs the spec.
+    """
+    html = render_html(spec, rule, theme, series, content)
     (bundle / "card.html").write_text(html, encoding="utf-8")
     render_media(html, bundle / "card.png", bundle / "card.mp4" if video else None)
     return bundle / "card.png"
@@ -219,17 +275,42 @@ def render_card(spec: dict, rule: dict, bundle: Path, video: bool = True) -> Pat
 _SEEK = "t => document.getAnimations().forEach(a => { a.pause(); a.currentTime = t; })"
 # The page growing past the canvas is one overflow; a label wider than its
 # box is the other. The stage clips its contents, so without the second
-# check a long label there would be cut off silently.
+# check a long label there would be cut off silently. Text that may wrap
+# carries data-max-lines, and a line past that limit is an overflow too.
+# Pages without a .stage (the cartoon theme) are bounded by the body.
 _OVERFLOW = """(() => {
   if (document.body.scrollHeight > %d || document.body.scrollWidth > %d) return "page";
-  const stage = document.querySelector(".stage").getBoundingClientRect();
+  const stage = (document.querySelector(".stage") || document.body).getBoundingClientRect();
+  const text = el => el.textContent.trim().split(/\\s+/).join(" ");
   for (const el of document.querySelectorAll("[data-fit]")) {
     const box = el.getBoundingClientRect();
     if (el.scrollWidth > el.clientWidth + 1 || box.left < stage.left || box.right > stage.right)
-      return "too wide: " + el.textContent.trim().split(/\\s+/).join(" ");
+      return "too wide: " + text(el);
+    const lines = Number(el.dataset.maxLines || 0);
+    if (lines && box.height > lines * parseFloat(getComputedStyle(el).lineHeight) + 1)
+      return "more than " + lines + " lines: " + text(el);
   }
   return "";
 })()"""
+# Load every @font-face before the first screenshot, then report any that
+# failed: a fallback font changes every measurement the overflow check makes
+# and the whole look, so it is an error, never a silent substitution.
+_FONTS = """async () => {
+  await Promise.all([...document.fonts].map(f => f.load().catch(() => null)));
+  await document.fonts.ready;
+  return [...document.fonts].filter(f => f.status !== "loaded")
+                            .map(f => f.family + " " + f.weight + ": " + f.status);
+}"""
+
+
+class FontFallback(RuntimeError):
+    pass
+
+
+def load_fonts(page) -> None:
+    failed = page.evaluate(_FONTS)
+    if failed:
+        raise FontFallback("fonts did not load: " + ", ".join(failed))
 
 
 def render_media(html: str, png: Path, mp4: Path | None) -> None:
@@ -239,6 +320,7 @@ def render_media(html: str, png: Path, mp4: Path | None) -> None:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": WIDTH, "height": HEIGHT})
         page.set_content(html, wait_until="load")
+        load_fonts(page)
         page.evaluate(_SEEK, STILL_AT * 1000)
         # A label longer than its box would silently overflow or be clipped.
         # Fail instead, so G8 sends it back to the model as a repair.
@@ -282,11 +364,14 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dir", default="out/today")
     parser.add_argument("--no-video", action="store_true")
+    # classic: the old story card, kept until 2027-01-06.
+    parser.add_argument("--theme", choices=sorted(THEMES), default="cartoon")
     args = parser.parse_args()
     bundle = (REPO_ROOT / args.dir).resolve()
-    rule = read_json(bundle / "meta.json")["rule"]
-    png = render_card(read_json(bundle / "diagram.json"), rule, bundle,
-                      video=not args.no_video)
+    meta = read_json(bundle / "meta.json")
+    png = render_card(read_json(bundle / "diagram.json"), meta["rule"], bundle,
+                      video=not args.no_video, theme=args.theme, series=meta.get("series"),
+                      content=read_json(bundle / "content.json"))
     log.info("rendered %s%s", png, "" if args.no_video else " + card.mp4")
 
 

@@ -368,9 +368,13 @@ def cmd_stage(src: Path) -> int:
         shutil.rmtree(dest)
     shutil.copytree(src, dest, ignore=shutil.ignore_patterns("card.html"))
     meta = read_json(dest / "meta.json")
+    diagram = read_json(dest / "diagram.json")
     (dest / "post.txt").write_text(compose_post(dest, key) + "\n", encoding="utf-8")
+    # format and headline feed tomorrow's rotation and freshness gate (G7b).
     state["posts"].append({
         "date": key, "check_id": meta["rule"]["id"], "cloud": meta["rule"]["cloud"],
+        "format": meta.get("format"), "layout": meta.get("layout"),
+        "headline": diagram.get("headline"),
         **{platform: None for platform in PLATFORMS},
     })
     save_state(state)
@@ -400,6 +404,14 @@ def cmd_post(bundle: Path | None, dry_run: bool) -> int:
     return 1 if errors else 0
 
 
+def card_alt(diagram: dict, check_id: str) -> str:
+    """Alt text: what the card says and shows, for screen readers."""
+    if diagram.get("headline"):
+        return (f"{diagram['headline']} Cartoon card: Terraform that fails {check_id}, "
+                f"the line at fault, and the fix ({diagram['title']}).")
+    return diagram["title"] + " -- before/after diagram for " + check_id
+
+
 def post_entry(session: requests.Session, state: dict, entry: dict) -> int:
     """Post one staged entry to every platform still missing. Returns failures."""
     if all(entry.get(platform) for platform in PLATFORMS):
@@ -411,8 +423,7 @@ def post_entry(session: requests.Session, state: dict, entry: dict) -> int:
         log.error("post is %d chars after escaping, LinkedIn allows %d",
                   len(linkedin_commentary(text)), LINKEDIN_TEXT_LIMIT)
         return 1
-    alt = read_json(bundle / "diagram.json")["title"] + " -- before/after diagram for " \
-        + entry["check_id"]
+    alt = card_alt(read_json(bundle / "diagram.json"), entry["check_id"])
 
     errors = 0
     for platform in PLATFORMS:
