@@ -1,0 +1,58 @@
+{
+  "rule": {
+    "id": "CKV_AWS_260",
+    "cloud": "aws",
+    "resource": "aws_security_group",
+    "priority": "P1",
+    "topic": "network-ingress",
+    "enabled": true
+  },
+  "check_name": "Ensure no security groups allow ingress from 0.0.0.0:0 to port 80",
+  "source_url": "https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/aws/SecurityGroupUnrestrictedIngress80.py",
+  "guideline_url": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/ensure-aws-security-groups-do-not-allow-ingress-from-00000-to-port-80",
+  "format": "timeline",
+  "model": "gemini-3.7-flash",
+  "llm_calls": 2,
+  "repairs_used": 0,
+  "attempts": [
+    {
+      "call": "content",
+      "ok": true
+    },
+    {
+      "call": "diagram",
+      "ok": true
+    }
+  ],
+  "date": "2026-12-06",
+  "skipped_before": [
+    {
+      "check_id": "CKV_AWS_46",
+      "reason": "G8 render: diagram content does not fit the 1200x1500 canvas (too wide: user_data = \"export AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE\"); shorten labels, callouts or code_diff",
+      "attempts": [
+        {
+          "call": "content",
+          "ok": true
+        },
+        {
+          "call": "diagram",
+          "ok": false,
+          "gate": "G8 render",
+          "detail": "diagram content does not fit the 1200x1500 canvas (too wide: user_data = \"export AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE\"); shorten labels, callouts or code_diff"
+        },
+        {
+          "call": "diagram/repair-1",
+          "ok": false,
+          "gate": "G8 render",
+          "detail": "diagram content does not fit the 1200x1500 canvas (too wide: user_data = \"export AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE\"); shorten labels, callouts or code_diff"
+        },
+        {
+          "call": "diagram/repair-2",
+          "ok": false,
+          "gate": "G8 render",
+          "detail": "diagram content does not fit the 1200x1500 canvas (too wide: user_data = \"export AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE\"); shorten labels, callouts or code_diff"
+        }
+      ]
+    }
+  ]
+}

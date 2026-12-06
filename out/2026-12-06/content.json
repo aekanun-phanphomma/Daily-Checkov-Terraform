@@ -1,0 +1,10 @@
+{
+  "bad_tf": "resource \"aws_security_group\" \"example\" {\n  name        = \"example\"\n  description = \"Example security group\"\n\n  ingress {\n    from_port   = 80\n    to_port     = 80\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n}\n",
+  "good_tf": "resource \"aws_security_group\" \"example\" {\n  name        = \"example\"\n  description = \"Example security group\"\n\n  ingress {\n    from_port   = 80\n    to_port     = 80\n    protocol    = \"tcp\"\n    cidr_blocks = [\"10.0.0.0/16\"] # FIX: restrict ingress to internal network\n  }\n}\n",
+  "why_it_matters": [
+    "Port 80 transmits plaintext HTTP traffic across the public internet, exposing data in transit to interception and manipulation.",
+    "Anyone on the public internet can initiate TCP connections to port 80, probing unencrypted endpoints for software vulnerabilities.",
+    "Restricting ingress CIDR blocks blocks arbitrary internet hosts from accessing unencrypted HTTP services directly."
+  ],
+  "post_en": "You apply an ingress rule with cidr_blocks set to [\"0.0.0.0/0\"] on port 80.\nStep 1: An external scanner discovers your open TCP port 80 across the public internet.\nStep 2: The attacker sends unencrypted HTTP requests to map exposed web endpoints and application frameworks.\nStep 3: Cleartext transmission over HTTP allows eavesdropping or traffic tampering between the client and your instance.\nStep 4: The attacker exploits vulnerabilities identified in the unprotected application layer to gain an initial foothold.\nCKV_AWS_260 fails security groups that allow ingress traffic from any IPv4 address to port 80.\nReplace the open CIDR with cidr_blocks set to 10.0.0.0/16 to restrict traffic to internal subnets.\nWould your CI/CD pipeline have stopped this configuration before apply?"
+}

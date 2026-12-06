@@ -1,0 +1,23 @@
+{
+  "title": "Block Public HTTP Ingress",
+  "attacker": {
+    "type": "internet",
+    "label": "Public internet"
+  },
+  "gate": {
+    "label": "Security group"
+  },
+  "target": {
+    "label": "Web server"
+  },
+  "ally": {
+    "label": "Internal network"
+  },
+  "attack_label": "TCP 80 (HTTP)",
+  "risk_callout": "Anyone on the internet can send unencrypted HTTP traffic to the host.",
+  "control_callout": "Port 80 ingress is restricted to private VPC IP ranges only.",
+  "code_diff": [
+    "- cidr_blocks = [\"0.0.0.0/0\"]",
+    "+ cidr_blocks = [\"10.0.0.0/16\"]"
+  ]
+}
