@@ -34,7 +34,7 @@ jobs:
   # can do here is fail the job.
   generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     permissions:
       contents: read
       issues: write          # failure report
