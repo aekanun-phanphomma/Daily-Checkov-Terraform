@@ -1,0 +1,196 @@
+# The storyboard for templates/story.html: canvas, beats, focus, motion
+# events, palette and scene kits. Content (the model's diagram.json) and
+# presentation (story.html) never hold a timing or a colour; change them
+# here. tests/test_render.py checks this file is internally consistent.
+#
+# One stage, one story, one focal point at a time:
+#
+#   beat     focus    what the viewer reads
+#   hook     code     title + the bad line (frame 0 is the feed thumbnail)
+#   attack   stage    traffic gets through the open gate, target EXPOSED
+#   fix      code     bad line struck through, the fix types in
+#   verdict  status   Checkov FAILED -> PASSED, MISCONFIGURED -> FIXED
+#   safe     stage    gate closes; same traffic stops at it, ally still passes
+#   outro    all      everything at rest, full contrast: the summary frame
+#
+# Each region not in focus sits at "support" (related evidence) or "rest"
+# (dimmed context). Opacity ramps over `ramp` seconds at every beat change,
+# and the gap before each beat's first motion event is breathing room: the
+# eye arrives first, the change happens after.
+
+canvas:
+  width: 1200
+  height: 1500          # 4:5, LinkedIn's tallest feed ratio
+  fps: 24
+  duration: 14.0        # LinkedIn needs >= 3 s; feeds loop it anyway
+  still_at: 12.6        # card.png: the outro, every region at full contrast
+
+focus:
+  ramp: 0.45
+  levels: {focus: 1.0, support: 0.72, rest: 0.32}
+  regions: [header, status, stage, code, log]
+
+beats:
+  - {name: hook,    at: 0.0,  focus: [code],   support: [header, stage]}
+  - {name: attack,  at: 1.4,  focus: [stage],  support: [header, log]}
+  - {name: fix,     at: 5.2,  focus: [code],   support: [header]}
+  - {name: verdict, at: 7.4,  focus: [status], support: [header, code]}
+  - {name: safe,    at: 8.4,  focus: [stage],  support: [header, log, status]}
+  - {name: outro,   at: 11.8, focus: all}
+
+# When each change happens (seconds). The template reads these as CSS
+# variables (--t-attack, ...) and render.py spaces the packets from them.
+events:
+  attack: 1.9           # traffic starts, 0.5 s after the stage takes focus
+  exposed: 2.9          # target border turns risk, EXPOSED chip settles in
+  fix: 5.7              # bad line struck through
+  type: 6.3             # the fix types in, one line after another
+  flip: 7.7             # state chip and Checkov verdict change
+  shield: 8.8           # the gate closes
+  safe: 9.3             # same traffic stops at the gate, ally path opens
+  protected: 9.9        # PROTECTED chip
+  outro: 11.8           # all regions back to full contrast
+
+# Packet spacing (seconds between two packets). The open-gate flood ends
+# before the fix beat, so no motion on the dimmed stage competes with the
+# code; after the fix the traffic keeps coming until the video ends, so
+# the still and the loop point both show the gate holding.
+packets:
+  flood: 0.26
+  stopped: 0.55
+  allowed: 0.8
+
+# Log rows by diff size. A long diff needs the room, so the log shrinks,
+# then goes, before the card would overflow.
+log_rows: {short_diff: 4, long_diff: 3, long_diff_with_ally: 0}
+
+themes:
+  classic:
+    template: story.html
+    # Calm and semantic: risk, safe, traffic and ally are the only hues.
+    # Everything structural is a neutral slate.
+    palette:
+      bg: "#0e131b"
+      panel: "#131a25"
+      raised: "#18212f"
+      ink: "#e6eaf0"
+      muted: "#8a96a8"
+      faint: "#5b6778"
+      line: "#263142"
+      code: "#0b1018"
+      risk: "#e5484d"
+      risk-ink: "#ff8589"
+      risk-tint: "#22161b"
+      safe: "#30a46c"
+      safe-ink: "#5fd39b"
+      safe-tint: "#10201a"
+      traffic: "#d4a72c"
+      ally: "#5b9bd5"
+      stage-risk: "#17141c"
+      stage-safe: "#111b1a"
+
+  # Warm cartoon style built around the mascot (docs/redesign/PLAN.md).
+  # Every colour, size, border and shadow the cartoon templates use is a
+  # token here; the templates only reference var(--name).
+  cartoon:
+    template_dir: cartoon
+    palette:
+      bg: "#fdf3e1"
+      grid: "#f1dfbf"          # dot grid on the page
+      ink: "#1d1b26"           # text, every outline, every hard shadow
+      muted: "#5b5568"
+      faint: "#8a8398"
+      card: "#ffffff"          # bubbles, badges
+      code-bg: "#2b2838"
+      code-ink: "#ece8f6"
+      code-key: "#ffb86b"      # HCL keywords and blocks
+      code-str: "#b6f09c"
+      code-attr: "#9cc8ff"
+      code-num: "#6c6680"      # line numbers
+      risk: "#ff5a3c"          # headline accent, bad line, CTA
+      risk-tint: "rgba(255,90,60,.25)"
+      safe: "#3fbf7f"
+      safe-tint: "rgba(63,191,127,.22)"
+      sun: "#ffcf4a"           # cloud / check badge
+      shield: "#7cc4ff"        # mascot body
+      shield-shade: "#5aa9ec"
+    # Shape language: thick ink outlines, round corners, hard offset
+    # shadows. No blur shadows, no gradients (the mascot shade excepted).
+    shape:
+      border: 3.5px
+      border-strong: 4px       # code window, CTA
+      radius: 28px
+      radius-bubble: 26px
+      radius-code: 30px
+      radius-pill: 99px
+      shadow-sm: 4px           # badges, bubbles
+      shadow-md: 5px           # CTA
+      shadow-lg: 8px           # code window
+      grid-dot: 2.2px
+      grid-step: 34px
+    space:
+      page-x: 84px
+      page-top: 80px
+      page-bottom: 74px
+      headline-top: 56px
+      sub-top: 22px
+      block-top: 44px          # headline/sub -> the layout's main block
+      headline-max: 860px      # forces the 2-line rag of the reference
+      sub-max: 940px
+      pill-y: 8px
+      pill-x: 18px
+    # Font shorthand per role: weight size/line-height family.
+    type:
+      headline: '700 86px/1.02 "Fredoka"'
+      badge: '700 22px/1.2 "Fredoka"'
+      cta: '700 36px/1.2 "Fredoka"'
+      sub: '600 28px/1.4 "Nunito"'
+      body: '600 26px/1.4 "Nunito"'
+      bubble: '800 24px/1.25 "Nunito"'
+      code: '500 28px/1.66 "JetBrains Mono"'
+      foot: '800 18px/1.5 "Nunito"'
+    headline_lines: 2          # the overflow gate fails a third line
+    sub_lines: 2
+    cta: "See the fix in the post"
+    # Embedded as data: URIs at render time (render.py sets the page with
+    # set_content, so relative url()s would not resolve). All SIL OFL.
+    fonts:
+      - {family: Fredoka, weight: 600, file: fredoka-latin-600-normal.woff2}
+      - {family: Fredoka, weight: 700, file: fredoka-latin-700-normal.woff2}
+      - {family: Nunito, weight: 600, file: nunito-latin-600-normal.woff2}
+      - {family: Nunito, weight: 800, file: nunito-latin-800-normal.woff2}
+      - {family: JetBrains Mono, weight: 400, file: jetbrains-mono-latin-400-normal.woff2}
+      - {family: JetBrains Mono, weight: 500, file: jetbrains-mono-latin-500-normal.woff2}
+      - {family: JetBrains Mono, weight: 700, file: jetbrains-mono-latin-700-normal.woff2}
+
+# Scene kits: what the log and the chips say, per kind of fix. A security
+# group DENYs a request; encryption does not stop the read, it makes the
+# bytes useless; logging stops nothing, it makes the call visible. Drawing
+# all three as "blocked at the gate" would teach the wrong thing, so a kit
+# with blocks: false keeps the traffic flowing after the fix, muted.
+#   hit: attacker's verdict before   stop: after   ally: allowed source after
+kits:
+  network:   {log: FLOW LOG,        hit: ALLOW,      stop: DENY,       ally: ALLOW,     bad: EXPOSED,         good: PROTECTED,       blocks: true}
+  exposure:  {log: ACCESS LOG,      hit: 200 OK,     stop: "403",      ally: 200 OK,    bad: EXPOSED,         good: PROTECTED,       blocks: true}
+  identity:  {log: API AUDIT,       hit: ALLOWED,    stop: DENIED,     ally: ALLOWED,   bad: OVER-PRIVILEGED, good: LEAST PRIVILEGE, blocks: true}
+  secrets:   {log: WHO CAN READ IT, hit: PLAINTEXT,  stop: REDACTED,   ally: RESOLVED,  bad: LEAKED,          good: PROTECTED,       blocks: true}
+  metadata:  {log: IMDS CALLS,      hit: 200 CREDS,  stop: "401",      ally: 200 TOKEN, bad: EXPOSED,         good: PROTECTED,       blocks: true}
+  crypto:    {log: RAW READS,       hit: READABLE,   stop: CIPHERTEXT, ally: DECRYPTED, bad: READABLE,        good: ENCRYPTED,       blocks: false}
+  transport: {log: ON THE WIRE,     hit: PLAINTEXT,  stop: ENCRYPTED,  ally: TLS,       bad: SNIFFABLE,       good: ENCRYPTED,       blocks: false}
+  audit:     {log: AUDIT TRAIL,     hit: NOT LOGGED, stop: LOGGED,     ally: LOGGED,    bad: UNSEEN,          good: RECORDED,        blocks: false}
+
+kit_of_topic:
+  network-ingress: network
+  network-segmentation: network
+  hardening: network
+  public-exposure: exposure
+  access-control: exposure
+  data-protection: exposure
+  supply-chain: exposure
+  iam-wildcard: identity
+  key-management: identity
+  secrets: secrets
+  instance-metadata: metadata
+  encryption-at-rest: crypto
+  transport-security: transport
+  logging: audit

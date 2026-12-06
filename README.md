@@ -26,7 +26,7 @@ GitHub Actions  (cron 30 0 * * *  ==  07:30 Asia/Bangkok)
 │   │    G5 good PASSES   <ID> passed + no P1 sibling failed + guideline URL
 │   ├─ LLM: diagram spec  attacker -> gate -> target (+ ally), code_diff
 │   │    G7 diagram       roles distinct, code_diff copied from the code
-│   │    G8 render        story template -> 12 s MP4 + PNG (1200x1500), must fit
+│   │    G8 render        story template -> 14 s MP4 + PNG (1200x1500), must fit
 │   │   any gate fails -> repair prompt with the tool output
 │   │   (2 repairs per rule, shared) -> next rule (max 3 per run)
 │   └─ upload bundle  |  on failure: open a GitHub issue
@@ -60,7 +60,7 @@ and re-run the proof: `checkov -d out/<date>/bad --check <ID>`.
   seeked, not screen-recorded, so the same spec always yields the same video.
   The MP4 is not committed (~150 MB a year); the PNG is, and is the fallback
   if a video upload fails.
-- **One stage, one story.** The 12-second video is a single scene, not a
+- **One stage, one story.** The 14-second video is a single scene, not a
   before/after pair of panels: traffic floods through the open gate and the
   target is EXPOSED, the bad line is struck out and the fix types in,
   Checkov flips FAILED -> PASSED, then the same attack bursts on the closed
@@ -84,6 +84,16 @@ and re-run the proof: `checkov -d out/<date>/bad --check <ID>`.
   more: "Myth:" must not collide with the myth post one cycle earlier).
   Scenarios are allowed as long as they are plainly hypothetical; facts,
   numbers and names still are not.
+- **One focal point per beat.** The card has five regions (title, status,
+  stage, code, log) and `templates/storyboard.yaml` names, for each beat,
+  the one in focus and the ones that support it; every other region dims.
+  The eye goes hook (the bad line) -> stage (attack) -> code (fix) ->
+  status (FAILED -> PASSED) -> stage (gate holds) -> everything (outro,
+  which is also card.png). Each beat starts half a second before its first
+  change, so the viewer arrives before anything moves. Motion is fades,
+  draws and short settles, each once: no glow, shake or repeating pulse.
+  Timings, colours and kits are data in that file; the template holds only
+  layout and motion, and tests check the storyboard stays consistent.
 - **Scene kits per topic.** The log and stamps say what the fix actually
   does: a security group DENYs, a public-access block returns 403, IAM
   goes OVER-PRIVILEGED -> LEAST PRIVILEGE. Encryption and logging do not
@@ -198,7 +208,8 @@ src/gates.py              G1-G7
 src/render.py             G8: spec -> story HTML -> MP4 + PNG (Playwright)
 src/icons.py              verify icon packs, extract the mapped icons
 src/publish.py            stage, LinkedIn, Facebook
-templates/story.html      the 12 s storyboard
+templates/story.html      the scene: layout, states and motion
+templates/storyboard.yaml beats, focus, timings, palette, scene kits
 icons/vendor/             extracted icons (gitignored)
 tests/                    unit tests + S3 fixture end-to-end
 out/<date>/               published bundles: bad/ good/ card.png post.txt meta.json

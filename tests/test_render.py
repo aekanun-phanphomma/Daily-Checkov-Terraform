@@ -84,3 +84,38 @@ def test_log_column_fits_the_longest_source():
     spec = {**DIAGRAM, "attacker": {"type": "user", "label": "Stolen access key"}}
     row = build_story(spec, RULE)["log_before"][0]["text"]
     assert row.startswith("Stolen access key  ")
+
+
+def test_storyboard_is_consistent():
+    from render import STORYBOARD, STILL_AT, TIMELINE, DURATION
+    beats, regions = STORYBOARD["beats"], set(STORYBOARD["focus"]["regions"])
+    starts = [b["at"] for b in beats]
+    assert starts[0] == 0 and starts == sorted(starts) and starts[-1] < DURATION
+    for b in beats:
+        named = set(b.get("support", [])) | (set() if b["focus"] == "all" else set(b["focus"]))
+        assert named <= regions, b["name"]
+        # One focal point at a time: only the outro hands focus to everything.
+        assert b["focus"] == "all" or len(b["focus"]) == 1, b["name"]
+    assert all(0 < at < DURATION for at in TIMELINE.values())
+    assert STILL_AT >= beats[-1]["at"] + STORYBOARD["focus"]["ramp"], "card.png must be the outro"
+
+
+def test_focus_ramps_between_beats_and_ends_at_full_contrast():
+    from render import STORYBOARD, focus_keyframes
+    frames = focus_keyframes()
+    levels = STORYBOARD["focus"]["levels"]
+    assert set(frames) == set(STORYBOARD["focus"]["regions"])
+    for stops in frames.values():
+        pcts = [p for p, _ in stops]
+        assert pcts[0] == 0 and pcts[-1] == 100 and pcts == sorted(pcts)
+        assert stops[-1][1] == levels["focus"]
+    # Frame 0 is the thumbnail: the bad line in the code panel is the focus.
+    assert frames["code"][0][1] == levels["focus"]
+
+
+def test_open_gate_flood_ends_before_the_fix_beat():
+    from render import STORYBOARD, TIMELINE, packet_schedule
+    fix_beat = next(b["at"] for b in STORYBOARD["beats"] if b["name"] == "fix")
+    packets = packet_schedule()
+    assert packets["flood"] and max(packets["flood"]) + 1.0 <= fix_beat   # 1 s ride
+    assert min(packets["stopped"]) >= TIMELINE["safe"]

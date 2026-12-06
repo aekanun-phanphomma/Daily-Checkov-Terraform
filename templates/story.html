@@ -1,225 +1,232 @@
 <!doctype html>
-{#- Scene height (nodes and wires, without the callout): the ally needs
-    a second row under the main wire. -#}
+{#- Presentation and motion only. Content comes from diagram.json (s),
+    timings, focus levels and colours from storyboard.yaml (t, focus,
+    packets, palette, canvas). No number in here is a story decision. -#}
 {% set H = 500 if s.ally else 250 %}
+{% set D = canvas.duration %}
+{% macro focus_anim(region) %}focus-{{ region }} {{ D }}s linear both{% endmacro %}
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <style>
-  /* Fixed 1200x1500 canvas (4:5, LinkedIn's tallest feed ratio), one stage,
-     one story. The storyboard times come from render.py's TIMELINE as CSS
-     variables, so every delay below is a name, not a number:
+  /* One stage, one story, one focal point at a time (see storyboard.yaml):
 
-       hook     frame 0 already shows the bad line: it is the thumbnail
-       attack   traffic floods through the open gate, the target is EXPOSED
-       fix      bad line struck out, good line types in, Checkov flips
-       safe     same stage: the gate closes, the attack bursts on it, the
-                allowed source still gets through, the target is PROTECTED
-       outro    the verdict pulses once
+       hook     code     title + bad line; frame 0 is the feed thumbnail
+       attack   stage    traffic gets through the open gate, target EXPOSED
+       fix      code     bad line struck through, the fix types in
+       verdict  status   Checkov FAILED -> PASSED
+       safe     stage    gate closes, same traffic stops, ally still passes
+       outro    all      full contrast: the summary frame and card.png
 
-     Before and after share one stage on purpose: the viewer sees the change
-     happen in place instead of comparing two panels.
+     Each region (header, status, stage, code, log) carries a focus-<name>
+     animation generated from the beats, so dimming is data, not CSS.
 
-     No web fonts and no icon fonts: the runner renders with whatever
-     Playwright's --with-deps installed. render.py does not "play" the page:
-     it pauses every animation and seeks it to frame N's timestamp before
-     each screenshot, so the same spec always produces the same video. */
+     Motion rules: every change is a fade, a draw or a short settle, once.
+     No glow, no shake, no repeating pulse. render.py pauses every animation
+     and seeks it to frame N, so the same spec always gives the same video.
+     No web fonts: the runner renders with what Playwright installed. */
   :root {
-    --bg: #0b1120; --panel: #111a2e; --ink: #e2e8f0; --muted: #94a3b8; --line: #2a3a55;
-    --bad: #f43f5e; --good: #22c55e; --packet: #fbbf24; --ally: #60a5fa; --code: #0a1020;
-    --hurt: #1b1222; --calm: #0e1d1c;
+    {% for name, value in palette.items() %}--{{ name }}: {{ value }}; {% endfor %}
     {% for name, at in t.items() %}--t-{{ name }}: {{ at }}s; {% endfor %}
+    --ease: cubic-bezier(.4, 0, .2, 1);
   }
+  {% for region, stops in focus.items() %}
+  @keyframes focus-{{ region }} { {% for p, o in stops %}{{ p }}% { opacity: {{ o }}; } {% endfor %}}
+  {% endfor %}
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { width: 1200px; height: 1500px; overflow: hidden; background: var(--bg); color: var(--ink);
+  body { width: {{ canvas.width }}px; height: {{ canvas.height }}px; overflow: hidden;
+         background: var(--bg); color: var(--ink);
          font-family: "Liberation Sans", "DejaVu Sans", Arial, Helvetica, sans-serif;
-         padding: 54px 64px 48px; display: flex; flex-direction: column; gap: 22px; }
+         padding: 60px 64px 44px; display: flex; flex-direction: column; gap: 28px; }
   .mono { font-family: "DejaVu Sans Mono", "Liberation Mono", Consolas, monospace; }
+  .caps { font-size: 15px; letter-spacing: .16em; color: var(--muted); font-weight: 700;
+          font-family: "Liberation Sans", Arial, sans-serif; }
 
-  .eyebrow { font-size: 22px; letter-spacing: .14em; color: var(--muted); font-weight: 700; }
-  .eyebrow .cloud { color: var(--ink); background: #1e293b; border: 1px solid var(--line);
-                    padding: 3px 10px; border-radius: 8px; margin: 0 4px; }
-  h1 { font-size: 50px; line-height: 1.1; font-weight: 800; margin-top: 12px; }
+  @keyframes fade-in  { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes settle   { from { opacity: 0; transform: translate(-50%, -6px); }
+                        to   { opacity: 1; transform: translate(-50%, 0); } }
+  @keyframes slide-in { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
 
-  /* Two animations on one property: the first fills both ways, the second
-     only forwards, so before its own delay the first one governs. */
-  @keyframes in   { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
-  @keyframes out  { from { opacity: 1; } to { opacity: 0; transform: translateY(14px); } }
-  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes pop  { 50% { transform: scale(1.08); box-shadow: 0 0 0 10px rgba(34,197,94,.25); } }
+  /* ---- header ---------------------------------------------------------- */
+  .header { animation: {{ focus_anim('header') }}; }
+  .eyebrow { font-size: 20px; letter-spacing: .16em; color: var(--muted); font-weight: 700; }
+  .eyebrow .cloud { color: var(--ink); border: 1px solid var(--line); padding: 2px 9px;
+                    border-radius: 6px; margin: 0 6px; }
+  h1 { font-size: 46px; line-height: 1.12; font-weight: 800; margin-top: 14px; letter-spacing: -.01em; }
 
-  /* ---- status row ------------------------------------------------------ */
-  .status { position: relative; height: 54px; flex: none; }
-  .pill, .verdict { position: absolute; top: 0; height: 54px; display: flex; align-items: center;
-                    gap: 12px; border-radius: 14px; padding: 0 20px; font-weight: 800; }
-  .pill { left: 0; font-size: 22px; letter-spacing: .1em; color: #fff; }
-  .pill .n { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
-             background: rgba(255,255,255,.22); font-size: 18px; letter-spacing: 0; }
-  .pill.bad { background: var(--bad); animation: out .3s var(--t-flip) both; }
-  .pill.good { background: #15803d; animation: in .4s var(--t-flip) both; }
-  .verdict { right: 0; font-size: 20px; background: #0d1628; border: 2px solid var(--line); }
+  /* ---- status: what the state is, and who says so ---------------------- */
+  .status { position: relative; height: 48px; flex: none; animation: {{ focus_anim('status') }}; }
+  .chip, .verdict { position: absolute; top: 0; height: 48px; display: flex; align-items: center;
+                    gap: 12px; border-radius: 12px; padding: 0 18px; font-weight: 700; }
+  /* Same box for both states, so the crossfade is a swap in place. */
+  .chip { left: 0; width: 250px; justify-content: center; font-size: 19px; letter-spacing: .12em; border: 1.5px solid; }
+  .chip .dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+  .chip.bad  { color: var(--risk-ink); border-color: var(--risk); background: var(--risk-tint);
+               animation: fade-out .35s var(--t-flip) var(--ease) both; }
+  .chip.good { color: var(--safe-ink); border-color: var(--safe); background: var(--safe-tint);
+               animation: fade-in .45s calc(var(--t-flip) + .15s) var(--ease) both; }
+  .verdict { right: 0; font-size: 18px; border: 1px solid var(--line); background: var(--panel); }
   .verdict .cmd { color: var(--muted); font-weight: 400; }
-  .verdict b { padding: 4px 10px; border-radius: 8px; color: #fff; letter-spacing: .08em; }
-  .verdict.bad b { background: var(--bad); }
-  .verdict.bad { animation: out .3s var(--t-flip) both; }
-  .verdict.good b { background: var(--good); }
-  .verdict.good { animation: in .4s var(--t-flip) both, pop .5s var(--t-outro) forwards; }
+  .verdict b { letter-spacing: .1em; }
+  .verdict.bad b { color: var(--risk-ink); }
+  .verdict.good b { color: var(--safe-ink); }
+  .verdict.bad  { animation: fade-out .35s var(--t-flip) var(--ease) both; }
+  .verdict.good { animation: fade-in .45s calc(var(--t-flip) + .15s) var(--ease) both; }
 
   /* ---- stage ----------------------------------------------------------- */
-  /* The stage takes whatever height the card has left and the scene sits
-     centred in it, so a short card is a bigger stage, not a dead band. */
-  .stage { position: relative; flex: 1 0 {{ H + 110 }}px; border-radius: 24px;
+  /* The stage grows only as far as the scene can use; leftover height
+     becomes even breathing room around the content, not an empty box. */
+  .middle { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 28px; }
+  /* Flat tints only: soft gradients band in H.264 yuv420p. */
+  .stage { position: relative; flex: 1 1 auto; min-height: {{ H + 130 }}px; max-height: {{ H + 290 }}px; border-radius: 22px;
            border: 1px solid var(--line); overflow: hidden; background: var(--panel);
-           /* Flat tints only: big soft gradients band badly in H.264 yuv420p. */
-           animation: to-hurt .6s var(--t-attack) both, to-calm .8s var(--t-safe) forwards; }
-  @keyframes to-hurt { from { background: var(--panel); } to { background: var(--hurt); } }
-  @keyframes to-calm { from { background: var(--hurt); } to { background: var(--calm); } }
-  /* Centred in the space above the callout (which takes ~90px at the foot). */
-  .world { position: absolute; left: 0; right: 0; top: calc(50% - 45px); height: {{ H }}px;
-           margin-top: -{{ H // 2 }}px;
-           animation: shake .4s var(--t-exposed) both; }
-  @keyframes shake { 20% { transform: translate(-8px, 3px); } 40% { transform: translate(7px, -4px); }
-                     60% { transform: translate(-5px, 2px); } 80% { transform: translate(3px, -1px); } }
+           animation: {{ focus_anim('stage') }},
+                      to-risk .8s var(--t-exposed) var(--ease) both,
+                      to-safe .8s var(--t-protected) var(--ease) forwards; }
+  @keyframes to-risk { from { background: var(--panel); } to { background: var(--stage-risk); } }
+  @keyframes to-safe { from { background: var(--stage-risk); } to { background: var(--stage-safe); } }
+  .world { position: absolute; left: 0; right: 0; top: calc(50% - 40px); height: {{ H }}px;
+           margin-top: -{{ H // 2 }}px; }
 
   svg.wires { position: absolute; inset: 0; width: 1072px; height: {{ H }}px; overflow: visible; }
-  .wire { fill: none; stroke: #475569; stroke-width: 4; stroke-dasharray: 1; stroke-dashoffset: 1;
-          animation: draw .7s .2s cubic-bezier(.6,0,.2,1) both; }
-  .wire.flow { stroke: #94a3b8; stroke-dasharray: 10 14; stroke-dashoffset: 0; opacity: .5;
-               animation: dash .8s linear infinite; animation-delay: var(--t-attack); }
-  .wire.ally { stroke: #2f5180; animation: draw .8s var(--t-safe) cubic-bezier(.6,0,.2,1) both; }
+  .wire { fill: none; stroke: var(--line); stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1;
+          animation: draw .8s .2s var(--ease) both; }
+  .wire.ally { stroke: #2d4a6b; animation: draw .9s var(--t-safe) var(--ease) both; }
   @keyframes draw { to { stroke-dashoffset: 0; } }
-  @keyframes dash { to { stroke-dashoffset: -24; } }
-  /* Between the attacker (ends x=266) and the gate (starts x=552). */
-  .edge-label { position: absolute; left: 270px; width: 278px; top: 162px; text-align: center; overflow: hidden;
-                white-space: nowrap; }
+  .edge-label { position: absolute; left: 270px; width: 278px; top: 166px; text-align: center;
+                overflow: hidden; white-space: nowrap; color: var(--muted); }
 
-  .node { position: absolute; top: 70px; width: 236px; height: 150px; border-radius: 20px;
-          background: #0d1628; border: 3px solid var(--bc, var(--line)); display: flex;
+  .node { position: absolute; top: 70px; width: 236px; height: 150px; border-radius: 18px;
+          background: var(--raised); border: 2px solid var(--line); display: flex;
           flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; }
-  .node .icon { width: 70px; height: 70px; border-radius: 50%; display: grid; place-items: center;
+  .node .icon { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
                 background: var(--cbg); color: var(--c); flex: none; }
-  .node .icon svg { width: 40px; height: 40px; fill: none; stroke: currentColor; stroke-width: 1.8;
+  .node .icon svg { width: 36px; height: 36px; fill: none; stroke: currentColor; stroke-width: 1.8;
                     stroke-linecap: round; stroke-linejoin: round; }
   /* Vendor icons: as shipped, never tinted, cropped or rotated. */
-  .node .icon.brand { width: 76px; height: 76px; border-radius: 0; background: none; }
-  .node .icon.brand img { width: 72px; height: 72px; display: block; }
-  .node .type { font-size: 14px; letter-spacing: .14em; color: var(--muted); font-weight: 700; }
+  .node .icon.brand { width: 72px; height: 72px; border-radius: 0; background: none; }
+  .node .icon.brand img { width: 68px; height: 68px; display: block; }
+  .node .type { font-size: 13px; letter-spacing: .16em; color: var(--muted); font-weight: 700; }
   .node .label { font-size: 21px; font-weight: 700; white-space: nowrap; max-width: 100%; overflow: hidden; }
-  .node.internet { --c: #f59e0b; --cbg: rgba(245,158,11,.16); --bc: #7a5a1c; left: 30px; }
-  .node.user     { --c: var(--ally); --cbg: rgba(96,165,250,.16); --bc: #2f5180; left: 30px; }
-  .node.ally     { --c: var(--ally); --cbg: rgba(96,165,250,.16); --bc: #2f5180; left: 30px; top: 330px;
-                   animation: in .5s var(--t-safe) both; }
-  .node.target   { --c: #38bdf8; --cbg: rgba(56,189,248,.16); left: 806px; border-color: #22607e;
-                   animation: to-red .3s var(--t-exposed) both, to-green .4s var(--t-protected) forwards,
-                              hit .8s var(--t-attack) 4 ease-out; }
-  @keyframes to-red   { to { border-color: var(--bad); } }
-  @keyframes to-green { from { border-color: var(--bad); } to { border-color: var(--good); } }
-  @keyframes hit { 0% { box-shadow: 0 0 0 0 rgba(244,63,94,.6); } 100% { box-shadow: 0 0 0 28px rgba(244,63,94,0); } }
+  .node.internet { --c: var(--traffic); --cbg: rgba(212,167,44,.12); left: 30px; }
+  .node.user     { --c: var(--ally); --cbg: rgba(91,155,213,.14); left: 30px; }
+  .node.ally     { --c: var(--ally); --cbg: rgba(91,155,213,.14); left: 30px; top: 330px;
+                   animation: fade-in .6s var(--t-safe) var(--ease) both; }
+  .node.target   { --c: #7fb3d5; --cbg: rgba(127,179,213,.12); left: 806px;
+                   animation: to-risk-border .5s var(--t-exposed) var(--ease) both,
+                              to-safe-border .5s var(--t-protected) var(--ease) forwards; }
+  @keyframes to-risk-border { to { border-color: var(--risk); } }
+  @keyframes to-safe-border { from { border-color: var(--risk); } to { border-color: var(--safe); } }
 
-  .stamp { position: absolute; top: 26px; font-size: 26px; font-weight: 900; letter-spacing: .14em;
-           color: #fff; padding: 6px 16px; border-radius: 8px; transform: rotate(-6deg); }
-  /* Anchored right: kit stamps run from "UNSEEN" to "LEAST PRIVILEGE". */
-  .stamp { right: 24px; white-space: nowrap; }
-  .stamp.bad { background: var(--bad);
-               animation: slam .35s var(--t-exposed) both, out .3s var(--t-fix) forwards; }
-  .stamp.good { background: var(--good); animation: slam .35s var(--t-protected) both; }
-  @keyframes slam { from { opacity: 0; transform: rotate(-6deg) scale(2.6); }
-                    to { opacity: 1; transform: rotate(-6deg) scale(1); } }
+  /* State chips sit centred above the target: the change is announced
+     where the eye already is, and settles in once. */
+  .stamp { position: absolute; left: 924px; top: 22px; white-space: nowrap; font-size: 17px;
+           font-weight: 800; letter-spacing: .14em; padding: 6px 14px; border-radius: 8px;
+           border: 1.5px solid; transform: translateX(-50%); }
+  .stamp.bad  { color: var(--risk-ink); border-color: var(--risk); background: var(--risk-tint);
+                animation: settle .45s var(--t-exposed) var(--ease) both,
+                           fade-out .3s var(--t-fix) forwards; }
+  .stamp.good { color: var(--safe-ink); border-color: var(--safe); background: var(--safe-tint);
+                animation: settle .45s var(--t-protected) var(--ease) both; }
 
-  /* The gate is the control itself, sitting ON the path, not a node. */
-  .gate { position: absolute; left: 600px; top: 145px; width: 96px; height: 96px; margin: -48px 0 0 -48px; }
-  .gate .ring { position: absolute; inset: 0; border-radius: 50%; background: #0d1628;
-                border: 3px dashed #64748b; display: grid; place-items: center; color: #94a3b8; }
-  .gate svg { width: 46px; height: 46px; fill: none; stroke: currentColor; stroke-width: 1.8;
+  /* The gate is the control itself, sitting ON the path. */
+  .gate { position: absolute; left: 600px; top: 145px; width: 92px; height: 92px; margin: -46px 0 0 -46px; }
+  .gate .ring { position: absolute; inset: 0; border-radius: 50%; background: var(--raised);
+                border: 2px dashed var(--faint); display: grid; place-items: center; color: var(--muted); }
+  .gate svg { width: 42px; height: 42px; fill: none; stroke: currentColor; stroke-width: 1.8;
               stroke-linecap: round; stroke-linejoin: round; }
-  .gate .ring.brand { border-style: solid; border-color: #475569; background: #e2e8f0; }
-  .gate .ring.brand img { width: 58px; height: 58px; display: block; }
-  .gate .shut { position: absolute; inset: -6px; border-radius: 50%; background: #052e1a;
-                border: 4px solid var(--good); display: grid; place-items: center; color: var(--good);
-                animation: drop .45s var(--t-shield) cubic-bezier(.3,1.6,.5,1) both; }
+  .gate .ring.brand { border-style: solid; border-color: var(--faint); background: #e6eaf0; }
+  .gate .ring.brand img { width: 56px; height: 56px; display: block; }
+  .gate .shut { position: absolute; inset: -4px; border-radius: 50%; background: var(--safe-tint);
+                border: 3px solid var(--safe); display: grid; place-items: center; color: var(--safe-ink);
+                animation: close .45s var(--t-shield) var(--ease) both; }
+  @keyframes close { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
   /* With a vendor icon the fix is a ring and a badge AROUND it: the icon
      itself stays visible and unmodified. */
-  .gate .shut.brand { background: none; inset: -8px; border-width: 5px; }
-  .gate .badge { position: absolute; right: -10px; bottom: -10px; width: 40px; height: 40px;
-                 border-radius: 50%; background: var(--good); color: #fff; display: grid; place-items: center; }
-  .gate .badge svg { width: 24px; height: 24px; stroke-width: 3; }
-  @keyframes drop { from { opacity: 0; transform: translateY(-160px) scale(1.4); } to { opacity: 1; transform: none; } }
-  .gate .wave { position: absolute; inset: -6px; border-radius: 50%; border: 4px solid var(--good); opacity: 0;
-                animation: wave .7s var(--t-safe) ease-out forwards; }
-  @keyframes wave { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(2.8); } }
-  .gate .bounce { position: absolute; inset: -6px; border-radius: 50%;
-                  animation: guard 1.2s var(--t-safe) ease-out 3; }
-  @keyframes guard { 0%, 40% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
-                     55% { box-shadow: 0 0 0 12px rgba(34,197,94,.45); }
-                     100% { box-shadow: 0 0 0 24px rgba(34,197,94,0); } }
+  .gate .shut.brand { background: none; inset: -7px; }
+  .gate .badge { position: absolute; right: -10px; bottom: -10px; width: 36px; height: 36px;
+                 border-radius: 50%; background: var(--safe); color: #fff; display: grid; place-items: center; }
+  .gate .badge svg { width: 22px; height: 22px; stroke-width: 3; }
+  .gate .wave { position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--safe); opacity: 0;
+                animation: wave .9s var(--t-shield) ease-out forwards; }
+  @keyframes wave { from { opacity: .7; transform: scale(1); } to { opacity: 0; transform: scale(2.2); } }
   .gate-cap { position: absolute; left: 600px; top: 12px; transform: translateX(-50%);
               text-align: center; white-space: nowrap; }
-  .gate-cap .name { font-size: 15px; letter-spacing: .14em; color: var(--muted); font-weight: 700; }
+  .gate-cap .name { font-size: 14px; letter-spacing: .16em; color: var(--muted); font-weight: 700; }
   .gate-cap .rule { font-size: {{ 22 if s.gate.width <= 38 else 17 }}px; margin-top: 4px; position: relative; height: 30px; }
   .gate-cap .rule span { position: absolute; left: 50%; transform: translateX(-50%); }
-  .gate-cap .open { color: var(--bad); animation: out .3s var(--t-flip) both; }
-  .gate-cap .closed { color: var(--good); opacity: 0; animation: fade .4s var(--t-shield) forwards; }
+  .gate-cap .open   { color: var(--risk-ink); animation: fade-out .35s var(--t-shield) both; }
+  .gate-cap .closed { color: var(--safe-ink); animation: fade-in .45s var(--t-shield) both; }
 
-  /* Packets ride the same SVG paths through offset-path, so they can never
-     drift off the wire. */
-  .pk { position: absolute; left: 0; top: 0; width: 18px; height: 18px; border-radius: 50%;
-        offset-rotate: 0deg; background: var(--packet); box-shadow: 0 0 14px var(--packet); }
+  /* Packets ride the same SVG paths through offset-path, so they never
+     drift off the wire. Flat dots: colour carries the meaning, not glow. */
+  .pk { position: absolute; left: 0; top: 0; width: 14px; height: 14px; border-radius: 50%;
+        offset-rotate: 0deg; background: var(--traffic); }
   .pk.through { animation: through 1s linear both; }
   @keyframes through { 0% { offset-distance: 0%; opacity: 0; } 8% { opacity: 1; }
                        92% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
   .pk.stopped { animation: stopped 1.2s linear both; }
-  @keyframes stopped { 0% { offset-distance: 0%; opacity: 0; transform: scale(1); } 8% { opacity: 1; }
-                       65% { offset-distance: 51%; opacity: 1; transform: scale(1); background: var(--packet); }
-                       85%, 100% { offset-distance: 51%; opacity: 0; transform: scale(2.6); background: var(--bad); } }
-  .pk.muted { background: #64748b; box-shadow: none; }
-  .pk.allowed { background: var(--ally); box-shadow: 0 0 14px var(--ally); animation: through 1.4s linear both; }
+  @keyframes stopped { 0% { offset-distance: 0%; opacity: 0; } 8% { opacity: 1; }
+                       62% { offset-distance: 50%; opacity: 1; background: var(--traffic); }
+                       72% { offset-distance: 50%; opacity: 1; background: var(--risk); }
+                       100% { offset-distance: 50%; opacity: 0; background: var(--risk); } }
+  .pk.muted { background: var(--faint); }
+  .pk.allowed { background: var(--ally); animation: through 1.4s linear both; }
 
-  .callout { position: absolute; left: 36px; right: 36px; bottom: 30px; font-size: 25px; line-height: 1.3; }
-  .callout.bad { animation: fade .5s var(--t-attack) both, out .3s var(--t-fix) forwards; }
-  .callout.good { opacity: 0; animation: fade .5s var(--t-protected) forwards; }
+  .callout { position: absolute; left: 36px; right: 36px; bottom: 30px; font-size: 24px; line-height: 1.35;
+             display: flex; gap: 16px; align-items: baseline; }
+  .callout .k { flex: none; font-size: 14px; letter-spacing: .16em; font-weight: 800; }
+  .callout.bad .k { color: var(--risk-ink); }
+  .callout.good .k { color: var(--safe-ink); }
+  .callout.bad  { animation: fade-in .5s var(--t-exposed) both, fade-out .3s var(--t-fix) forwards; }
+  .callout.good { opacity: 0; animation: fade-in .5s var(--t-protected) forwards; }
 
   /* ---- code ------------------------------------------------------------ */
   .code { background: var(--code); border: 1px solid var(--line); border-radius: 18px; flex: none;
-          padding: 16px 28px 18px; font-size: {{ 28 if s.code_width <= 54 else 21 }}px; line-height: 1.6; }
-  .code .bar { font-size: 15px; letter-spacing: .14em; color: var(--muted); font-weight: 700;
-               font-family: "Liberation Sans", Arial, sans-serif; margin-bottom: 4px; }
-  .code .ln { white-space: pre; position: relative; }
-  .minus { color: var(--bad); animation: dim .4s var(--t-fix) both; }
-  @keyframes dim { to { opacity: .45; } }
-  .minus .strike { position: absolute; left: 0; top: 50%; height: 3px; background: var(--bad);
-                   width: 0; animation: strike .4s var(--t-fix) ease-in both; }
+          padding: 16px 16px 14px; font-size: {{ 27 if s.code_width <= 54 else 20 }}px; line-height: 1.6;
+          animation: {{ focus_anim('code') }}; }
+  .code .caps { padding: 0 12px 6px; }
+  .code .ln { white-space: pre; position: relative; padding: 0 12px; border-radius: 6px; }
+  .minus { color: var(--risk-ink); background: var(--risk-tint);
+           animation: dim .5s var(--t-fix) var(--ease) both; }
+  @keyframes dim { to { opacity: .5; background: transparent; } }
+  .minus .strike { position: absolute; left: 12px; top: 50%; height: 2px; background: var(--risk);
+                   width: 0; animation: strike .45s var(--t-fix) var(--ease) both; }
   @keyframes strike { to { width: var(--w); } }
-  .plus { color: var(--good); }
+  /* A fix line takes no room until its turn: the panel grows by one line
+     as the line arrives, so there is never an empty band with a cursor. */
+  .plus { color: var(--safe-ink); background: var(--safe-tint); max-height: 0; opacity: 0; overflow: hidden; }
+  @keyframes grow { to { max-height: 1.6em; opacity: 1; } }
   .plus .typed { display: inline-block; overflow: hidden; vertical-align: top; width: 0;
-                 border-right: 3px solid var(--good); }
-  @keyframes type { to { width: var(--n); } }
-  @keyframes blink { 50% { border-color: transparent; } }
+                 border-right: 2px solid transparent; }
+  @keyframes type  { to { width: var(--n); } }
+  @keyframes caret { 0% { border-right-color: var(--safe-ink); } 50% { border-right-color: transparent; } }
 
-  /* ---- request log ----------------------------------------------------- */
-  .log { position: relative; height: {{ 46 + 29 * s.log_before|length }}px; flex: none; background: #070c18;
-         border: 1px solid var(--line); border-radius: 18px; font-size: 19px; overflow: hidden; }
-  .log .bar { position: absolute; left: 24px; top: 14px; font-size: 15px; letter-spacing: .14em;
-              color: var(--muted); font-weight: 700; font-family: "Liberation Sans", Arial, sans-serif; }
+  /* ---- request log: supporting evidence, never the focus --------------- */
+  .log { position: relative; height: {{ 50 + 30 * s.log_before|length }}px; flex: none;
+         background: var(--code); border: 1px solid var(--line); border-radius: 18px;
+         font-size: 18px; overflow: hidden; animation: {{ focus_anim('log') }}; }
+  .log .caps { position: absolute; left: 24px; top: 15px; }
+  .log .caps .act { color: var(--faint); letter-spacing: .08em; font-weight: 400; }
   .log .row { position: absolute; left: 24px; right: 24px; display: flex; justify-content: space-between;
-              white-space: pre; color: #cbd5e1; }
-  .log .row b.hit { color: var(--bad); }
-  .log .row b.stop { color: var(--good); }
+              white-space: pre; color: var(--muted); }
+  .log .row b { font-weight: 700; }
+  .log .row b.hit { color: var(--risk-ink); }
+  .log .row b.stop { color: var(--safe-ink); }
   .log .row b.ally { color: var(--ally); }
-  .log .first { position: absolute; inset: 0; animation: out .3s var(--t-fix) forwards; }
-  @keyframes line { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: none; } }
+  .log .first { position: absolute; inset: 0; animation: fade-out .35s var(--t-fix) forwards; }
 
-  /* Stage, code and log sit centred in whatever height the title and
-     footer leave, so a short card has no dead band above the footer. */
-  .middle { flex: 1; display: flex; flex-direction: column; gap: 22px; }
-  .footer { display: flex; flex-direction: column; gap: 5px; font-size: 21px; color: var(--muted);
-            white-space: nowrap; border-top: 1px solid var(--line); padding-top: 16px; margin-top: auto; }
-  .footer strong { color: var(--ink); }
-  .verified { color: var(--good); font-weight: 700; }
+  .footer { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px;
+            font-size: 18px; color: var(--faint); white-space: nowrap;
+            border-top: 1px solid var(--line); padding-top: 16px; margin-top: auto; }
+  .footer .l { display: flex; flex-direction: column; gap: 5px; }
+  .footer strong { color: var(--muted); }
+  .verified { color: var(--safe-ink); font-weight: 700; }
 </style>
 </head>
 <body>
-  {# Neutral line icons, 24x24, stroke-only: used wherever no vendor icon is
-     mapped (always for the attacker, which is no vendor's product). #}
   <svg width="0" height="0" style="position:absolute">
     <defs>
       <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></symbol>
@@ -247,14 +254,14 @@
   {%- else %}<div class="icon"><svg><use href="#i-{{ n.icon }}"/></svg></div>{% endif %}
   {%- endmacro %}
 
-  <div>
+  <header class="header">
     <div class="eyebrow">CHECKOV DAILY <span class="cloud">{{ cloud|upper }}</span> {{ check_id }}</div>
     <h1>{{ s.title }}</h1>
-  </div>
+  </header>
 
   <div class="status">
-    <div class="pill bad"><span class="n">1</span>MISCONFIGURED</div>
-    <div class="pill good"><span class="n">2</span>FIXED</div>
+    <div class="chip bad"><span class="dot"></span>MISCONFIGURED</div>
+    <div class="chip good"><span class="dot"></span>FIXED</div>
     <div class="verdict bad mono"><span class="cmd">checkov --check {{ check_id }}</span><b>FAILED</b></div>
     <div class="verdict good mono"><span class="cmd">checkov --check {{ check_id }}</span><b>PASSED</b></div>
   </div>
@@ -268,27 +275,26 @@
     <div class="world">
       <svg class="wires" viewBox="0 0 1072 {{ H }}">
         <path class="wire" d="{{ MAIN }}" pathLength="1"/>
-        <path class="wire flow" d="{{ MAIN }}"/>
         {% if s.ally %}<path class="wire ally" d="{{ ALLY }}" pathLength="1"/>{% endif %}
       </svg>
-      <div class="edge-label mono" data-fit style="font-size: {{ 21 if s.attack_label|length <= 21 else 16 }}px">{{ s.attack_label }}</div>
+      <div class="edge-label mono" data-fit style="font-size: {{ 20 if s.attack_label|length <= 21 else 16 }}px">{{ s.attack_label }}</div>
 
-      {% for i in range(13) %}
-      {% set y = 139 + (i % 3) * 6 %}
-      <div class="pk through" style="offset-path: path('M 266 {{ y }} L 806 {{ y }}'); animation-delay: {{ t.attack - 0.1 + i * 0.27 }}s"></div>
+      {% for at in packets.flood %}
+      {% set y = 139 + (loop.index0 % 3) * 6 %}
+      <div class="pk through" style="offset-path: path('M 266 {{ y }} L 806 {{ y }}'); animation-delay: {{ at }}s"></div>
       {% endfor %}
-      {% for i in range(9) %}
+      {% for at in packets.stopped %}
       {% if s.kit.blocks %}
-      <div class="pk stopped" style="offset-path: path('{{ MAIN }}'); animation-delay: {{ t.safe + i * 0.42 }}s"></div>
+      <div class="pk stopped" style="offset-path: path('{{ MAIN }}'); animation-delay: {{ at }}s"></div>
       {% else %}
       {# Encryption and logging stop nothing: the traffic still arrives,
          just harmless (ciphertext) or seen (logged). #}
-      <div class="pk through muted" style="offset-path: path('{{ MAIN }}'); animation-delay: {{ t.safe + i * 0.42 }}s"></div>
+      <div class="pk through muted" style="offset-path: path('{{ MAIN }}'); animation-delay: {{ at }}s"></div>
       {% endif %}
       {% endfor %}
       {% if s.ally %}
-      {% for i in range(6) %}
-      <div class="pk allowed" style="offset-path: path('{{ ALLY }}'); animation-delay: {{ t.safe + 0.6 + i * 0.6 }}s"></div>
+      {% for at in packets.allowed %}
+      <div class="pk allowed" style="offset-path: path('{{ ALLY }}'); animation-delay: {{ at }}s"></div>
       {% endfor %}
       {% endif %}
 
@@ -300,8 +306,8 @@
         {{ glyph(s.target) }}
         <div class="type">TARGET</div><div class="label" data-fit>{{ s.target.label }}</div>
       </div>
-      <div class="stamp bad">{{ s.kit.bad }}</div>
-      <div class="stamp good">{{ s.kit.good }}</div>
+      <div class="stamp bad" data-fit>{{ s.kit.bad }}</div>
+      <div class="stamp good" data-fit>{{ s.kit.good }}</div>
       {% if s.ally %}
       <div class="node ally">
         {{ glyph(s.ally) }}
@@ -317,50 +323,51 @@
         <div class="ring"><svg><use href="#i-{{ s.gate.icon }}"/></svg></div>
         <div class="shut"><svg><use href="#i-shield"/></svg></div>
         {% endif %}
-        <div class="wave"></div><div class="bounce"></div>
+        <div class="wave"></div>
       </div>
       <div class="gate-cap">
         <div class="name">{{ s.gate.label|upper }}</div>
         <div class="rule mono"><span class="open" data-fit>{{ s.gate.before }}</span><span class="closed" data-fit>{{ s.gate.after }}</span></div>
       </div>
-
     </div>
     {# Outside the centred scene: always at the foot of the stage. #}
-    <div class="callout bad">{{ s.risk_callout }}</div>
-    <div class="callout good">{{ s.control_callout }}</div>
+    <div class="callout bad"><span class="k">RISK</span><span>{{ s.risk_callout }}</span></div>
+    <div class="callout good"><span class="k">CONTROL</span><span>{{ s.control_callout }}</span></div>
   </section>
 
   <div class="code mono">
-    <div class="bar">THE FIX</div>
+    <div class="caps">THE FIX</div>
     {% for line in s.minus %}
     <div class="ln minus">{{ line }}<span class="strike" style="--w: {{ line|length }}ch"></span></div>
     {% endfor %}
     {% for line in s.plus %}
     {% set start = t.type + loop.index0 * 0.6 %}
-    <div class="ln plus"><span class="typed" style="--n: {{ line|length }}ch; animation: type {{ [line|length * 0.03, 0.6]|min|round(2) }}s {{ start }}s steps({{ line|length }}) both, blink .5s step-end infinite">{{ line }}</span></div>
+    {% set dur = [line|length * 0.03, 0.6]|min|round(2) %}
+    <div class="ln plus" style="animation: grow .3s {{ start - 0.25 }}s cubic-bezier(.4,0,.2,1) both"><span class="typed" style="--n: {{ line|length }}ch; animation: type {{ dur }}s {{ start }}s steps({{ line|length }}) both, caret .5s {{ start }}s step-end {{ ((dur + 0.25) / 0.5)|round(0, 'ceil')|int }}">{{ line }}</span></div>
     {% endfor %}
   </div>
 
   {% if s.log_before %}
   <div class="log mono">
-    <div class="bar">{{ s.kit.log }} &middot; {{ s.attack_label }}</div>
+    <div class="caps">{{ s.kit.log }} <span class="act">&middot; {{ s.attack_label }}</span></div>
     <div class="first">
     {% for r in s.log_before %}
-      <div class="row" style="top: {{ 44 + loop.index0 * 29 }}px; animation: line .3s {{ t.attack + 0.3 + loop.index0 * 0.5 }}s both">{{ r.text }}<b class="hit">{{ s.kit.hit }}</b></div>
+      <div class="row" style="top: {{ 48 + loop.index0 * 30 }}px; animation: slide-in .35s {{ t.exposed + loop.index0 * 0.45 }}s both">{{ r.text }}<b class="hit">{{ s.kit.hit }}</b></div>
     {% endfor %}
     </div>
     {% for r in s.log_after %}
-      <div class="row" style="top: {{ 44 + loop.index0 * 29 }}px; animation: line .3s {{ t.safe + 0.2 + loop.index0 * 0.55 }}s both">{{ r.text }}<b class="{{ 'ally' if r.allowed else 'stop' }}">{{ s.kit.ally if r.allowed else s.kit.stop }}</b></div>
+      <div class="row" style="top: {{ 48 + loop.index0 * 30 }}px; animation: slide-in .35s {{ t.safe + 0.3 + loop.index0 * 0.5 }}s both">{{ r.text }}<b class="{{ 'ally' if r.allowed else 'stop' }}">{{ s.kit.ally if r.allowed else s.kit.stop }}</b></div>
     {% endfor %}
   </div>
   {% endif %}
-
   </main>
 
-  <div class="footer">
-    <div><strong>{{ check_id }}</strong> &middot; <span class="mono">{{ resource }}</span></div>
-    <div><span class="verified">Verified:</span> misconfigured FAILS, fix PASSES &middot; Checkov {{ checkov_version }}</div>
-    <div>{{ repo }}</div>
-  </div>
+  <footer class="footer">
+    <div class="l">
+      <div><strong>{{ check_id }}</strong> &middot; <span class="mono">{{ resource }}</span></div>
+      <div><span class="verified">Verified:</span> misconfigured FAILS, fix PASSES &middot; Checkov {{ checkov_version }}</div>
+      <div>{{ repo }}</div>
+    </div>
+  </footer>
 </body>
 </html>
