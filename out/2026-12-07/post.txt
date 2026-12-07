@@ -1,0 +1,19 @@
+Setting AWS to asterisk in assume_role_policy opens this IAM role to every account in AWS.
+
+In this pull request, the trust policy sets the AWS principal to a wildcard asterisk. This configuration permits any AWS account holder worldwide to attempt the sts:AssumeRole API call against this role.
+
+If an attacker discovers this role ARN, they can issue sts:AssumeRole from their own AWS environment, obtain temporary access keys, and inherit all permissions assigned to this IAM role without needing credentials in our account.
+
+Please update Principal.AWS in the assume_role_policy block to specify explicit account ARNs, such as arn:aws:iam::123456789012:root, or reference specific service principals.
+
+Static analysis with CKV_AWS_60 catches wildcard principal statements in IAM role trust policies before deployment.
+
+Always verify that IAM role trust policies restrict assumption permissions to explicit, trusted principals.
+
+Proof: both versions, verified with Checkov 3.3.29 (bad must FAIL, fix must PASS):
+https://github.com/aekanun-phanphomma/Daily-Checkov-Terraform/tree/main/out/2026-12-07
+
+Check source: https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/aws/IAMRoleAllowsPublicAssume.py
+Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-iam-44
+
+#Terraform #Checkov #DevSecOps #IaC #AWS

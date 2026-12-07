@@ -1,0 +1,26 @@
+{
+  "headline": "Who can assume this IAM role? Anyone.",
+  "headline_accent": "Anyone.",
+  "sub": "Allowing wildcard principals lets any external AWS account assume your role.",
+  "title": "Restrict IAM role assume policy to specific principals",
+  "attacker": {
+    "type": "internet",
+    "label": "External AWS user"
+  },
+  "gate": {
+    "label": "IAM trust policy"
+  },
+  "target": {
+    "label": "AWS IAM role"
+  },
+  "attack_label": "sts:AssumeRole",
+  "risk_callout": "Setting principal to asterisk allows any AWS account to assume this role.",
+  "control_callout": "Restrict the principal to explicit account ARNs, IAM users, or trusted services.",
+  "code_diff": [
+    "- AWS = \"*\"",
+    "+ AWS = \"arn:aws:iam::123456789012:root\""
+  ],
+  "bubble_bad": "This wildcard lets any AWS account assume the role!",
+  "bubble_good": "Now only our trusted AWS account can assume it.",
+  "layout": "review"
+}

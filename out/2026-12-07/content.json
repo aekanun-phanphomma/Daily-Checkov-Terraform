@@ -1,0 +1,10 @@
+{
+  "bad_tf": "resource \"aws_iam_role\" \"example\" {\n  name = \"example-role\"\n\n  assume_role_policy = jsonencode({\n    Version = \"2012-10-17\"\n    Statement = [\n      {\n        Action = \"sts:AssumeRole\"\n        Effect = \"Allow\"\n        Principal = {\n          AWS = \"*\"\n        }\n      }\n    ]\n  })\n}\n",
+  "good_tf": "resource \"aws_iam_role\" \"example\" {\n  name = \"example-role\"\n\n  assume_role_policy = jsonencode({\n    Version = \"2012-10-17\"\n    Statement = [\n      {\n        Action = \"sts:AssumeRole\"\n        Effect = \"Allow\"\n        Principal = {\n          AWS = \"arn:aws:iam::123456789012:root\" # FIX: restrict assume role principal to specific account\n        }\n      }\n    ]\n  })\n}\n",
+  "why_it_matters": [
+    "Setting the AWS principal to wildcard allows any identity across any AWS account to invoke sts:AssumeRole against this role.",
+    "An external attacker can acquire temporary AWS security credentials and perform actions authorized by the permissions attached to this role.",
+    "Restricting the AWS principal to trusted account ARNs or specific service principals ensures only authorized entities can assume the role."
+  ],
+  "post_en": "Setting AWS to asterisk in assume_role_policy opens this IAM role to every account in AWS.\n\nIn this pull request, the trust policy sets the AWS principal to a wildcard asterisk. This configuration permits any AWS account holder worldwide to attempt the sts:AssumeRole API call against this role.\n\nIf an attacker discovers this role ARN, they can issue sts:AssumeRole from their own AWS environment, obtain temporary access keys, and inherit all permissions assigned to this IAM role without needing credentials in our account.\n\nPlease update Principal.AWS in the assume_role_policy block to specify explicit account ARNs, such as arn:aws:iam::123456789012:root, or reference specific service principals.\n\nStatic analysis with CKV_AWS_60 catches wildcard principal statements in IAM role trust policies before deployment.\n\nAlways verify that IAM role trust policies restrict assumption permissions to explicit, trusted principals."
+}

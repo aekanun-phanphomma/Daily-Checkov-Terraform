@@ -1,0 +1,61 @@
+{
+  "rule": {
+    "id": "CKV_AWS_60",
+    "cloud": "aws",
+    "resource": "aws_iam_role",
+    "priority": "P1",
+    "topic": "iam-wildcard",
+    "enabled": true
+  },
+  "check_name": "Ensure IAM role allows only specific services or principals to assume it",
+  "source_url": "https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/aws/IAMRoleAllowsPublicAssume.py",
+  "guideline_url": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-iam-44",
+  "format": "review",
+  "layout": "review",
+  "theme": "cartoon",
+  "series": 32,
+  "model": "gemini-3.5-flash",
+  "llm_calls": 2,
+  "repairs_used": 0,
+  "attempts": [
+    {
+      "call": "content",
+      "ok": true
+    },
+    {
+      "call": "diagram",
+      "ok": true
+    }
+  ],
+  "date": "2026-12-07",
+  "skipped_before": [
+    {
+      "check_id": "CKV_AWS_46",
+      "reason": "G7 diagram: - at code_diff/0: '- user_data = \"#!/bin/bash\\\\nexport AWS_ACCESS_KEY_ID=\\\\\"AKIAIOSFODNN7EXAMPLE\\\\\"\\\\nexport AWS_SECRET_ACCESS_KEY=\\\\\"wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY\\\\\"\"' is too long\n- at code_diff/1: '+ user_data = \"#!/bin/bash\\\\n# Retrieve secrets at runtime from AWS Secrets Manager\"' is ",
+      "attempts": [
+        {
+          "call": "content",
+          "ok": true
+        },
+        {
+          "call": "diagram",
+          "ok": false,
+          "gate": "G7 diagram",
+          "detail": "- at code_diff/0: '- user_data = \"#!/bin/bash\\\\nexport AWS_ACCESS_KEY_ID=\\\\\"AKIAIOSFODNN7EXAMPLE\\\\\"\\\\nexport AWS_SECRET_ACCESS_KEY=\\\\\"wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY\\\\\"\"' is too long\n- at code_diff/1: '+ user_data = \"#!/bin/bash\\\\n# Retrieve secrets at runtime from AWS Secrets Manager\"' is too long"
+        },
+        {
+          "call": "diagram/repair-1",
+          "ok": false,
+          "gate": "G7 diagram",
+          "detail": "- at code_diff/1: '+ ' does not match '^[-+] [^ ]'"
+        },
+        {
+          "call": "diagram/repair-2",
+          "ok": false,
+          "gate": "G7 diagram",
+          "detail": "- at code_diff/0: '- user_data = \"#!/bin/bash\\\\nexport AWS_ACCESS_KEY_ID=\\\\\"AKIAIOSFODNN7EXAMPLE\\\\\"\\\\nexport AWS_SECRET_ACCESS_KEY=\\\\\"wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY\\\\\"\"' is too long\n- at code_diff/1: '+ user_data = \"#!/bin/bash\\\\n# Retrieve secrets at runtime from AWS Secrets Manager\"' is too long"
+        }
+      ]
+    }
+  ]
+}

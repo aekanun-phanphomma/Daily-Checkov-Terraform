@@ -216,6 +216,16 @@
       "cloud": "aws",
       "linkedin": "urn:li:ugcPost:7535251077500129280",
       "facebook": "1710999733984269"
+    },
+    {
+      "date": "2026-12-07",
+      "check_id": "CKV_AWS_60",
+      "cloud": "aws",
+      "format": "review",
+      "layout": "review",
+      "headline": "Who can assume this IAM role? Anyone.",
+      "linkedin": null,
+      "facebook": null
     }
   ]
 }
