@@ -1,0 +1,26 @@
+{
+  "headline": "Your database is open to the internet.",
+  "headline_accent": "the internet.",
+  "sub": "This Terraform looks clean, but Checkov caught an issue. Spot the bad line?",
+  "title": "Disable public network access on Azure SQL server",
+  "attacker": {
+    "type": "internet",
+    "label": "Untrusted internet"
+  },
+  "gate": {
+    "label": "Public access toggle"
+  },
+  "target": {
+    "label": "Azure SQL database"
+  },
+  "attack_label": "Direct SQL connection",
+  "risk_callout": "Anyone on the internet can attempt logins against this database.",
+  "control_callout": "Disabling public access blocks incoming traffic from the public internet.",
+  "code_diff": [
+    "- public_network_access_enabled = true",
+    "+ public_network_access_enabled = false"
+  ],
+  "bubble_bad": "Wait, that flag allows internet traffic to connect!",
+  "bubble_good": "Set to false! Now traffic must use private endpoints.",
+  "layout": "spot"
+}

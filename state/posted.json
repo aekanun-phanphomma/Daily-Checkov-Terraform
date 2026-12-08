@@ -226,6 +226,16 @@
       "headline": "Who can assume this IAM role? Anyone.",
       "linkedin": "urn:li:ugcPost:7535637409749893120",
       "facebook": "1145085821634913"
+    },
+    {
+      "date": "2026-12-08",
+      "check_id": "CKV_AZURE_113",
+      "cloud": "azure",
+      "format": "oneline",
+      "layout": "spot",
+      "headline": "Your database is open to the internet.",
+      "linkedin": null,
+      "facebook": null
     }
   ]
 }

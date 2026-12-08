@@ -1,0 +1,10 @@
+{
+  "bad_tf": "resource \"azurerm_resource_group\" \"example\" {\n  name     = \"example-resources\"\n  location = \"eastus\"\n}\n\nresource \"azurerm_mssql_server\" \"example\" {\n  name                          = \"example-sqlserver\"\n  resource_group_name           = azurerm_resource_group.example.name\n  location                      = azurerm_resource_group.example.location\n  version                       = \"12.0\"\n  administrator_login           = \"sqladminuser\"\n  administrator_login_password  = \"Password1234!\"\n  public_network_access_enabled = true\n}\n",
+  "good_tf": "resource \"azurerm_resource_group\" \"example\" {\n  name     = \"example-resources\"\n  location = \"eastus\"\n}\n\nresource \"azurerm_mssql_server\" \"example\" {\n  name                          = \"example-sqlserver\"\n  resource_group_name           = azurerm_resource_group.example.name\n  location                      = azurerm_resource_group.example.location\n  version                       = \"12.0\"\n  administrator_login           = \"sqladminuser\"\n  administrator_login_password  = \"Password1234!\"\n  public_network_access_enabled = false # FIX: disable public network access\n}\n",
+  "why_it_matters": [
+    "Public endpoints expose database port 1433 to the internet, inviting brute-force and credential stuffing attacks against administrator logins.",
+    "Firewall rules on a publicly accessible SQL server can be inadvertently broadened, allowing unauthorized external IP addresses to reach the database.",
+    "Disabling public access cuts off all public internet routing, forcing database connections to use private endpoints within your virtual network."
+  ],
+  "post_en": "Port 1433 on an Azure SQL server with internet routing enabled allows any external host to attempt database logins.\nSet public_network_access_enabled to false on azurerm_mssql_server.\nThis shuts down the public endpoint and requires database traffic to traverse private endpoints inside your virtual network.\nCKV_AZURE_113 fails the first version and passes the second."
+}
