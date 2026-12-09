@@ -1,0 +1,10 @@
+{
+  "bad_tf": "resource \"google_bigquery_dataset\" \"example\" {\n  dataset_id = \"example_dataset\"\n\n  access {\n    role          = \"READER\"\n    special_group = \"allUsers\"\n  }\n}\n",
+  "good_tf": "resource \"google_bigquery_dataset\" \"example\" {\n  dataset_id = \"example_dataset\"\n\n  access {\n    role          = \"READER\"\n    user_by_email = \"analyst@example.com\" # FIX: replace public access with specific user\n  }\n}\n",
+  "why_it_matters": [
+    "Setting special_group to allUsers grants any unauthenticated client on the internet read or query access to the BigQuery dataset via the BigQuery REST API.",
+    "Setting special_group to allAuthenticatedUsers allows any entity with a valid Google login from any GCP project to query dataset tables and extract sensitive records.",
+    "Restricting dataset access to explicit principals like user_by_email or domain blocks public and cross-tenant API requests from executing queries against the dataset."
+  ],
+  "post_en": "Myth: Setting special_group to allUsers inside a BigQuery dataset access block is safe when tables do not contain sensitive records.\n\nFact: Any unauthenticated request sent over the BigQuery REST API can query tables, run jobs, and extract data from datasets configured with allUsers. Similarly, allAuthenticatedUsers grants access to any account with a valid Google credential worldwide, bypassing organizational domain boundaries and exposing underlying tables to external tenants.\n\nStatic analysis detects BigQuery access blocks that grant permissions to allUsers or allAuthenticatedUsers instead of authorized identities.\n\nReplace generic special_group permissions with targeted access controls such as setting user_by_email or domain to restrict dataset interactions.\n\nWhich identity assumption has your team had to unlearn when securing analytics infrastructure?"
+}

@@ -236,6 +236,16 @@
       "headline": "Your database is open to the internet.",
       "linkedin": "urn:li:ugcPost:7536031303452762126",
       "facebook": "1459627229133256"
+    },
+    {
+      "date": "2026-12-09",
+      "check_id": "CKV_GCP_15",
+      "cloud": "gcp",
+      "format": "myth",
+      "layout": "myth",
+      "headline": "BigQuery datasets need read-only sharing?",
+      "linkedin": null,
+      "facebook": null
     }
   ]
 }

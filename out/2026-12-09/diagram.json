@@ -1,0 +1,29 @@
+{
+  "headline": "BigQuery datasets need read-only sharing?",
+  "headline_accent": "read-only",
+  "sub": "Granting allUsers reader access exposes the entire dataset to the internet.",
+  "title": "Restrict BigQuery dataset access to authorized users",
+  "attacker": {
+    "type": "internet",
+    "label": "Anonymous user"
+  },
+  "gate": {
+    "label": "Dataset access entry"
+  },
+  "target": {
+    "label": "BigQuery dataset"
+  },
+  "ally": {
+    "label": "Authorized analyst"
+  },
+  "attack_label": "bigquery.tables.getData",
+  "risk_callout": "Public read access allows anonymous internet users to read entire dataset tables.",
+  "control_callout": "Restrict dataset access blocks to explicit user emails, groups, or domains.",
+  "myth": "Setting reader access to allUsers is safe because nobody can modify the data.",
+  "fact": "Anyone on the internet can query the dataset, inspect sensitive tables, and run unauthorized reads.",
+  "code_diff": [
+    "- special_group = \"allUsers\"",
+    "+ user_by_email = \"analyst@example.com\""
+  ],
+  "layout": "myth"
+}
