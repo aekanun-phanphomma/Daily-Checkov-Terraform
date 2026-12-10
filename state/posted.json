@@ -246,6 +246,16 @@
       "headline": "BigQuery datasets need read-only sharing?",
       "linkedin": "urn:li:ugcPost:7536399614837448704",
       "facebook": "1153036187520488"
+    },
+    {
+      "date": "2026-12-10",
+      "check_id": "CKV_AWS_232",
+      "cloud": "aws",
+      "format": "inside",
+      "layout": "inside",
+      "headline": "Stop opening SSH to the whole world",
+      "linkedin": null,
+      "facebook": null
     }
   ]
 }

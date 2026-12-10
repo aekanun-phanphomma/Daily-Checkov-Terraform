@@ -1,0 +1,49 @@
+{
+  "rule": {
+    "id": "CKV_AWS_232",
+    "cloud": "aws",
+    "resource": "aws_network_acl_rule",
+    "priority": "P1",
+    "topic": "network-ingress",
+    "enabled": true
+  },
+  "check_name": "Ensure no NACL allow ingress from 0.0.0.0:0 to port 22",
+  "source_url": "https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/aws/NetworkACLUnrestrictedIngress22.py",
+  "guideline_url": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/ensure-aws-nacl-does-not-allow-ingress-from-00000-to-port-22",
+  "format": "inside",
+  "layout": "inside",
+  "theme": "cartoon",
+  "series": 35,
+  "model": "gemini-3.5-flash",
+  "llm_calls": 2,
+  "repairs_used": 0,
+  "attempts": [
+    {
+      "call": "content",
+      "ok": true
+    },
+    {
+      "call": "diagram",
+      "ok": true
+    }
+  ],
+  "date": "2026-12-10",
+  "skipped_before": [
+    {
+      "check_id": "CKV_AWS_46",
+      "reason": "G7b cartoon: UNKNOWN: value_table value 'AKIAIOSFODNN7EXAMPLE' is neither in code_diff nor in the check's source code",
+      "attempts": [
+        {
+          "call": "content",
+          "ok": true
+        },
+        {
+          "call": "diagram",
+          "ok": false,
+          "gate": "G7b cartoon",
+          "detail": "UNKNOWN: value_table value 'AKIAIOSFODNN7EXAMPLE' is neither in code_diff nor in the check's source code"
+        }
+      ]
+    }
+  ]
+}

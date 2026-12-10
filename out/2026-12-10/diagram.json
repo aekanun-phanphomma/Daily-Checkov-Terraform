@@ -1,0 +1,38 @@
+{
+  "headline": "Stop opening SSH to the whole world",
+  "headline_accent": "whole world",
+  "sub": "NACL rules allowing port 22 from 0.0.0.0/0 leave your subnet wide open.",
+  "title": "Restrict NACL rule ingress CIDR for port 22",
+  "attacker": {
+    "type": "internet",
+    "label": "Internet attacker"
+  },
+  "gate": {
+    "label": "Network ACL rule"
+  },
+  "target": {
+    "label": "Subnet instances"
+  },
+  "attack_label": "SSH on port 22",
+  "risk_callout": "Allowing 0.0.0.0/0 on port 22 lets anyone on the internet attempt SSH logins.",
+  "control_callout": "Restricting ingress to 192.0.2.0/24 limits SSH access to trusted IP ranges.",
+  "code_diff": [
+    "- cidr_block = \"0.0.0.0/0\"",
+    "+ cidr_block = \"192.0.2.0/24\""
+  ],
+  "value_table": [
+    {
+      "value": "0.0.0.0/0",
+      "result": "FAIL"
+    },
+    {
+      "value": "::/0",
+      "result": "FAIL"
+    },
+    {
+      "value": "192.0.2.0/24",
+      "result": "PASS"
+    }
+  ],
+  "layout": "inside"
+}
