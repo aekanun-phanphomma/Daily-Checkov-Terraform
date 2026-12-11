@@ -1,0 +1,10 @@
+{
+  "bad_tf": "resource \"aws_iam_policy\" \"example\" {\n  name = \"example-privilege-escalation-policy\"\n\n  policy = jsonencode({\n    Version = \"2012-10-17\"\n    Statement = [\n      {\n        Effect   = \"Allow\"\n        Action   = \"iam:CreatePolicyVersion\"\n        Resource = \"*\"\n      }\n    ]\n  })\n}\n",
+  "good_tf": "resource \"aws_iam_policy\" \"example\" {\n  name = \"example-privilege-escalation-policy\"\n\n  policy = jsonencode({\n    Version = \"2012-10-17\"\n    Statement = [\n      {\n        Effect   = \"Allow\"\n        Action   = \"iam:GetPolicyVersion\" # FIX: Use read-only action instead of CreatePolicyVersion\n        Resource = \"*\"\n      }\n    ]\n  })\n}\n",
+  "why_it_matters": [
+    "An identity with iam:CreatePolicyVersion can author a new version of an attached managed policy granting wildcard permissions and set it as default.",
+    "Through the IAM CreatePolicyVersion API, a compromised principal can elevate its effective permissions to full account administrator without external approval.",
+    "Replacing privilege escalation actions with read-only permissions such as iam:GetPolicyVersion prevents identities from modifying their own security boundaries."
+  ],
+  "post_en": "You apply an IAM policy granting Action = \"iam:CreatePolicyVersion\" on Resource = \"*\".\n\nStep 1: A compromised low-privilege identity calls the IAM CreatePolicyVersion API to draft a new policy version granting wildcard administrator permissions.\nStep 2: The identity sets the set-as-default parameter on that API request to immediately activate the new version for its own role.\nStep 3: The identity executes subsequent AWS API calls with full administrative privileges across the entire cloud account.\n\nThis check flags IAM policies that allow identities to escalate their own permissions into administrative control.\n\nChange the Action argument to a read-only operation such as Action = \"iam:GetPolicyVersion\" instead of granting permission modification rights.\n\nWould your deployment pipeline have blocked this escalation vector before apply?"
+}

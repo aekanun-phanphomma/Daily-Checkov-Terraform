@@ -1,0 +1,29 @@
+{
+  "headline": "A single IAM action gives admin control.",
+  "headline_accent": "admin control.",
+  "sub": "Allowing iam:CreatePolicyVersion lets any caller rewrite their own permissions.",
+  "title": "Prevent IAM privilege escalation in policies",
+  "attacker": {
+    "type": "user",
+    "label": "Compromised user"
+  },
+  "gate": {
+    "label": "IAM policy"
+  },
+  "target": {
+    "label": "Cloud environment"
+  },
+  "attack_label": "iam:CreatePolicyVersion",
+  "risk_callout": "Callers can author permissive policy versions and grant themselves admin privileges.",
+  "control_callout": "Restrict policies to read-only actions like iam:GetPolicyVersion instead.",
+  "steps": [
+    "An attacker acquires access to a restricted identity",
+    "The identity calls iam:CreatePolicyVersion with full permissions",
+    "The new policy version becomes default, granting full admin access"
+  ],
+  "code_diff": [
+    "- Action = \"iam:CreatePolicyVersion\"",
+    "+ Action = \"iam:GetPolicyVersion\""
+  ],
+  "layout": "path"
+}

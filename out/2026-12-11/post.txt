@@ -1,0 +1,19 @@
+You apply an IAM policy granting Action = "iam:CreatePolicyVersion" on Resource = "*".
+
+Step 1: A compromised low-privilege identity calls the IAM CreatePolicyVersion API to draft a new policy version granting wildcard administrator permissions.
+Step 2: The identity sets the set-as-default parameter on that API request to immediately activate the new version for its own role.
+Step 3: The identity executes subsequent AWS API calls with full administrative privileges across the entire cloud account.
+
+This check flags IAM policies that allow identities to escalate their own permissions into administrative control.
+
+Change the Action argument to a read-only operation such as Action = "iam:GetPolicyVersion" instead of granting permission modification rights.
+
+Would your deployment pipeline have blocked this escalation vector before apply?
+
+Proof: both versions, verified with Checkov 3.3.29 (bad must FAIL, fix must PASS):
+https://github.com/aekanun-phanphomma/Daily-Checkov-Terraform/tree/main/out/2026-12-11
+
+Check source: https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/aws/IAMPrivilegeEscalation.py
+Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-286
+
+#Terraform #Checkov #DevSecOps #IaC #AWS

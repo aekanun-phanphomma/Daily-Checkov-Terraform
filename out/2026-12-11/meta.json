@@ -1,0 +1,61 @@
+{
+  "rule": {
+    "id": "CKV_AWS_286",
+    "cloud": "aws",
+    "resource": "aws_iam_policy",
+    "priority": "P1",
+    "topic": "iam-wildcard",
+    "enabled": true
+  },
+  "check_name": "Ensure IAM policies does not allow privilege escalation",
+  "source_url": "https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/aws/IAMPrivilegeEscalation.py",
+  "guideline_url": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-286",
+  "format": "timeline",
+  "layout": "path",
+  "theme": "cartoon",
+  "series": 36,
+  "model": "gemini-3.7-flash",
+  "llm_calls": 2,
+  "repairs_used": 0,
+  "attempts": [
+    {
+      "call": "content",
+      "ok": true
+    },
+    {
+      "call": "diagram",
+      "ok": true
+    }
+  ],
+  "date": "2026-12-11",
+  "skipped_before": [
+    {
+      "check_id": "CKV_AWS_46",
+      "reason": "G7 diagram: - at code_diff/0: '- user_data = \"AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE; AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY\"' is too long",
+      "attempts": [
+        {
+          "call": "content",
+          "ok": true
+        },
+        {
+          "call": "diagram",
+          "ok": false,
+          "gate": "G7 diagram",
+          "detail": "- at code_diff/0: '- user_data = \"AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE; AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY\"' is too long"
+        },
+        {
+          "call": "diagram/repair-1",
+          "ok": false,
+          "gate": "G7 diagram",
+          "detail": "- at code_diff: ['U', 'N', 'K', 'N', 'O', 'W', 'N'] is too long\n- at code_diff/0: 'U' does not match '^[-+] [^ ]'\n- at code_diff/1: 'N' does not match '^[-+] [^ ]'\n- at code_diff/2: 'K' does not match '^[-+] [^ ]'\n- at code_diff/3: 'N' does not match '^[-+] [^ ]'\n- at code_diff/4: 'O' does not match '^[-+] [^ ]'\n- at code_diff/5: 'W' does not match '^[-+] [^ ]'\n- at code_diff/6: 'N' does not match '^[-+] [^ ]'"
+        },
+        {
+          "call": "diagram/repair-2",
+          "ok": false,
+          "gate": "G7 diagram",
+          "detail": "- at code_diff/0: '- user_data = \"AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE; AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY\"' is too long"
+        }
+      ]
+    }
+  ]
+}

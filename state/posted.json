@@ -256,6 +256,16 @@
       "headline": "Stop opening SSH to the whole world",
       "linkedin": "urn:li:ugcPost:7536804343770034176",
       "facebook": "1879080049768407"
+    },
+    {
+      "date": "2026-12-11",
+      "check_id": "CKV_AWS_286",
+      "cloud": "aws",
+      "format": "timeline",
+      "layout": "path",
+      "headline": "A single IAM action gives admin control.",
+      "linkedin": null,
+      "facebook": null
     }
   ]
 }
