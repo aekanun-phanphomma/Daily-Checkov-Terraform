@@ -1,0 +1,73 @@
+{
+  "rule": {
+    "id": "CKV_AZURE_101",
+    "cloud": "azure",
+    "resource": "azurerm_cosmosdb_account",
+    "priority": "P1",
+    "topic": "public-exposure",
+    "enabled": true
+  },
+  "check_name": "Ensure that Azure Cosmos DB disables public network access",
+  "source_url": "https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/azure/CosmosDBDisablesPublicNetwork.py",
+  "guideline_url": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-networking-policies/ensure-that-azure-cosmos-db-disables-public-network-access",
+  "format": "review",
+  "layout": "review",
+  "theme": "cartoon",
+  "series": 37,
+  "model": "gemini-3.7-flash",
+  "llm_calls": 4,
+  "repairs_used": 2,
+  "attempts": [
+    {
+      "call": "content",
+      "ok": true
+    },
+    {
+      "call": "diagram",
+      "ok": false,
+      "gate": "G7 diagram",
+      "detail": "- at bubble_bad: 'This leaves the database reachable from the internet. Can we disable public access?' is too long\n- at code_diff: ['+ public_network_access_enabled = false'] is too short\n- at control_callout: 'Disabling public network access ensures that data stores only accept connections through private endpoints.' is too long\n- at headline: 'A Cosmos DB account is left wide open to the internet.' is too long\n- at risk_callout: 'Leaving database accounts accessible from the global network exposes them to external connection attempts.' is too long"
+    },
+    {
+      "call": "diagram/repair-1",
+      "ok": false,
+      "gate": "G7 diagram",
+      "detail": "- at bubble_bad: 'This leaves the database reachable. Can we disable public access?' is too long"
+    },
+    {
+      "call": "diagram/repair-2",
+      "ok": true
+    }
+  ],
+  "date": "2026-12-14",
+  "skipped_before": [
+    {
+      "check_id": "CKV_AWS_46",
+      "reason": "G7 diagram: - at bubble_bad: 'This puts cleartext keys right in the instance configuration.' is too long\n- at control_callout: 'Reference variables or secure secret stores instead of embedding credentials directly in code.' is too long\n- at risk_callout: 'Leaving plain credentials in configuration files exposes",
+      "attempts": [
+        {
+          "call": "content",
+          "ok": false,
+          "gate": "G3 terraform",
+          "detail": "good/: `terraform validate` failed:\nError: Reference to undeclared input variable\n\n  on main.tf line 4, in resource \"aws_instance\" \"example\":\n   4:   user_data            = var.user_data # FIX: Use variables instead of secrets\n\nAn input variable with the name \"user_data\" has not been declared. This\nvariable can be declared with a variable \"user_data\" {} block."
+        },
+        {
+          "call": "content/repair-1",
+          "ok": false,
+          "gate": "G4 bad must FAIL",
+          "detail": "checkov did not report CKV_AWS_46 as failed for bad_tf. Results:\n[\n {\n  \"check_id\": \"CKV_AWS_46\",\n  \"result\": \"PASSED\",\n  \"resource\": \"aws_instance.example\",\n  \"evaluated_keys\": [\n   \"user_data\"\n  ]\n }\n]"
+        },
+        {
+          "call": "content/repair-2",
+          "ok": true
+        },
+        {
+          "call": "diagram",
+          "ok": false,
+          "gate": "G7 diagram",
+          "detail": "- at bubble_bad: 'This puts cleartext keys right in the instance configuration.' is too long\n- at control_callout: 'Reference variables or secure secret stores instead of embedding credentials directly in code.' is too long\n- at risk_callout: 'Leaving plain credentials in configuration files exposes access keys to anyone with read access to the instance.' is too long"
+        }
+      ]
+    }
+  ]
+}

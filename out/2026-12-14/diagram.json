@@ -1,0 +1,26 @@
+{
+  "headline": "Database exposed to the internet.",
+  "headline_accent": "exposed",
+  "sub": "A pull request creates a database without network restrictions. Here is the review.",
+  "title": "Ensure that Azure Cosmos DB disables public network access",
+  "attacker": {
+    "type": "internet",
+    "label": "Internet scanner"
+  },
+  "gate": {
+    "label": "Public access"
+  },
+  "target": {
+    "label": "Cosmos DB"
+  },
+  "attack_label": "HTTPS traffic",
+  "risk_callout": "Leaving accounts accessible allows global connection attempts.",
+  "control_callout": "Disabling public network access requires private endpoints.",
+  "code_diff": [
+    "- resource \"azurerm_cosmosdb_account\" \"example\" {",
+    "+ public_network_access_enabled = false"
+  ],
+  "bubble_bad": "Can we disable public access for this account?",
+  "bubble_good": "Disabled public network access. Approved!",
+  "layout": "review"
+}

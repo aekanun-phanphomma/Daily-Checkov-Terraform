@@ -1,0 +1,16 @@
+A pull request opened today adds a new database resource with public network access left at its default setting.
+
+I am leaving a review comment on this PR because enabling public network access leaves the database endpoint exposed to the internet. Anyone outside our virtual network can attempt connections over HTTPS if valid credentials are discovered. We need to route all database traffic through private endpoints instead.
+
+Please update the configuration to set public network access explicitly to false.
+
+CKV_AZURE_101 would have flagged this missing restriction automatically.
+Reviewers must check that cloud databases reject external internet traffic by default.
+
+Proof: both versions, verified with Checkov 3.3.29 (bad must FAIL, fix must PASS):
+https://github.com/aekanun-phanphomma/Daily-Checkov-Terraform/tree/main/out/2026-12-14
+
+Check source: https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/azure/CosmosDBDisablesPublicNetwork.py
+Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-networking-policies/ensure-that-azure-cosmos-db-disables-public-network-access
+
+#Terraform #Checkov #DevSecOps #IaC #Azure

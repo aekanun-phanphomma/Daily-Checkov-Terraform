@@ -266,6 +266,16 @@
       "headline": "A single IAM action gives admin control.",
       "linkedin": "urn:li:ugcPost:7537181558798102528",
       "facebook": "1464782988595227"
+    },
+    {
+      "date": "2026-12-14",
+      "check_id": "CKV_AZURE_101",
+      "cloud": "azure",
+      "format": "review",
+      "layout": "review",
+      "headline": "Database exposed to the internet.",
+      "linkedin": null,
+      "facebook": null
     }
   ]
 }
