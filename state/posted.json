@@ -276,6 +276,16 @@
       "headline": "Database exposed to the internet.",
       "linkedin": "urn:li:ugcPost:7538258318839111681",
       "facebook": "1732938968257690"
+    },
+    {
+      "date": "2026-12-16",
+      "check_id": "CKV_AWS_46",
+      "cloud": "aws",
+      "format": "oneline",
+      "layout": "spot",
+      "headline": "Whoops. An access key in plain text.",
+      "linkedin": null,
+      "facebook": null
     }
   ]
 }

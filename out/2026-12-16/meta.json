@@ -1,0 +1,32 @@
+{
+  "rule": {
+    "id": "CKV_AWS_46",
+    "cloud": "aws",
+    "resource": "aws_instance",
+    "priority": "P1",
+    "topic": "secrets",
+    "enabled": true
+  },
+  "check_name": "Ensure no hard-coded secrets exist in EC2 user data",
+  "source_url": "https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/aws/EC2Credentials.py",
+  "guideline_url": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/secrets-policies/bc-aws-secrets-1",
+  "format": "oneline",
+  "layout": "spot",
+  "theme": "cartoon",
+  "series": 38,
+  "model": "gemini-3.7-flash",
+  "llm_calls": 2,
+  "repairs_used": 0,
+  "attempts": [
+    {
+      "call": "content",
+      "ok": true
+    },
+    {
+      "call": "diagram",
+      "ok": true
+    }
+  ],
+  "date": "2026-12-16",
+  "skipped_before": []
+}

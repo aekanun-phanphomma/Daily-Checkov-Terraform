@@ -1,0 +1,10 @@
+{
+  "bad_tf": "resource \"aws_instance\" \"example\" {\n  ami           = \"ami-00000000000000000\"\n  instance_type = \"t3.micro\"\n  user_data     = \"export AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE\"\n}\n",
+  "good_tf": "resource \"aws_instance\" \"example\" {\n  ami           = \"ami-00000000000000000\"\n  instance_type = \"t3.micro\"\n  user_data     = \"echo initializing instance\" # FIX: remove hardcoded credentials from user data\n}\n",
+  "why_it_matters": [
+    "EC2 user data is readable via the instance metadata service (IMDS) and the ec2:DescribeInstanceAttribute API by any user or workload with metadata or EC2 describe permissions.",
+    "Hardcoded AWS credentials stored in launch scripts persist in plain text within instance metadata, deployment logs, and version control repositories.",
+    "Removing hardcoded keys prevents lateral movement and unauthorized API access if an instance or its metadata service is accessed by unauthorized actors."
+  ],
+  "post_en": "Hardcoded AWS credentials in EC2 user data are exposed through the instance metadata service and DescribeInstances API calls to any process on the host.\nReplace hardcoded credential strings in user_data with an IAM instance profile and non-sensitive bootstrap commands.\nThis ensures tokens are temporary, rotated automatically, and never leaked through version control or host metadata endpoints.\nCKV_AWS_46 fails the first version and passes the second."
+}

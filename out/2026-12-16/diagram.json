@@ -1,0 +1,26 @@
+{
+  "headline": "Whoops. An access key in plain text.",
+  "headline_accent": "access key",
+  "sub": "User data is visible to anyone querying instance metadata. Can you spot the leak?",
+  "title": "Remove hard-coded credentials from EC2 user data",
+  "attacker": {
+    "type": "user",
+    "label": "Metadata reader"
+  },
+  "gate": {
+    "label": "EC2 user data"
+  },
+  "target": {
+    "label": "AWS access key"
+  },
+  "attack_label": "IMDS user-data query",
+  "risk_callout": "Anyone reading instance metadata or EC2 launch attributes can steal your secret keys.",
+  "control_callout": "Remove inline credentials and rely on attached IAM instance roles instead.",
+  "code_diff": [
+    "- user_data = \"export AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE\"",
+    "+ user_data = \"echo initializing instance\""
+  ],
+  "bubble_bad": "Wait! That script passes an AWS access key in plain view!",
+  "bubble_good": "Clean boot script! Now IAM roles can handle access safely.",
+  "layout": "spot"
+}

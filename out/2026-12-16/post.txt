@@ -1,0 +1,12 @@
+Hardcoded AWS credentials in EC2 user data are exposed through the instance metadata service and DescribeInstances API calls to any process on the host.
+Replace hardcoded credential strings in user_data with an IAM instance profile and non-sensitive bootstrap commands.
+This ensures tokens are temporary, rotated automatically, and never leaked through version control or host metadata endpoints.
+CKV_AWS_46 fails the first version and passes the second.
+
+Proof: both versions, verified with Checkov 3.3.29 (bad must FAIL, fix must PASS):
+https://github.com/aekanun-phanphomma/Daily-Checkov-Terraform/tree/main/out/2026-12-16
+
+Check source: https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/aws/EC2Credentials.py
+Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/secrets-policies/bc-aws-secrets-1
+
+#Terraform #Checkov #DevSecOps #IaC #AWS
