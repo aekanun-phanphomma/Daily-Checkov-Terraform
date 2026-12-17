@@ -1,0 +1,28 @@
+{
+  "headline": "Open SQL to everyone while testing?",
+  "headline_accent": "everyone",
+  "sub": "A quick rule to allow all traffic can compromise your database server.",
+  "title": "Restrict Azure SQL firewall to trusted IP addresses",
+  "attacker": {
+    "type": "internet",
+    "label": "Internet client"
+  },
+  "gate": {
+    "label": "MSSQL firewall rule"
+  },
+  "target": {
+    "label": "Azure SQL server"
+  },
+  "attack_label": "TDS connection",
+  "risk_callout": "Accepting traffic from 0.0.0.0 to 255.255.255.255 lets anyone attempt database logins.",
+  "control_callout": "Set start and end IP addresses to trusted client IP ranges like 10.0.0.1.",
+  "myth": "Strong database passwords make wide open firewall rules completely safe.",
+  "fact": "Any public host can reach the listener directly to attempt credential stuffing and brute force.",
+  "code_diff": [
+    "- start_ip_address = \"0.0.0.0\"",
+    "- end_ip_address = \"255.255.255.255\"",
+    "+ start_ip_address = \"10.0.0.1\"",
+    "+ end_ip_address = \"10.0.0.1\""
+  ],
+  "layout": "myth"
+}

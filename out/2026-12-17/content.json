@@ -1,0 +1,10 @@
+{
+  "bad_tf": "resource \"azurerm_mssql_firewall_rule\" \"example\" {\n  name             = \"allow_all\"\n  server_id        = \"/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example-rg/providers/Microsoft.Sql/servers/example-sql\"\n  start_ip_address = \"0.0.0.0\"\n  end_ip_address   = \"255.255.255.255\"\n}\n",
+  "good_tf": "resource \"azurerm_mssql_firewall_rule\" \"example\" {\n  name             = \"allow_all\"\n  server_id        = \"/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example-rg/providers/Microsoft.Sql/servers/example-sql\"\n  start_ip_address = \"10.0.0.1\" # FIX: limit start IP to trusted address\n  end_ip_address   = \"10.0.0.1\" # FIX: limit end IP to trusted address\n}\n",
+  "why_it_matters": [
+    "Setting the firewall rule range from 0.0.0.0 to 255.255.255.255 exposes the database TDS listener on port 1433 to the entire public internet.",
+    "Any external host can reach the database gateway to perform brute-force authentication, credential stuffing, or exploit protocol-level vulnerabilities.",
+    "Constraining start and end IP addresses ensures database traffic is accepted only from designated application servers or trusted corporate gateways."
+  ],
+  "post_en": "Myth: Port 1433 authentication makes setting an Azure SQL firewall range from 0.0.0.0 to 255.255.255.255 safe for remote developer access.\n\nFact: A firewall rule spanning 0.0.0.0 to 255.255.255.255 exposes the Tabular Data Stream endpoint directly to the entire internet. Anyone on the internet can reach the database server, leaving strong passwords as the single line of defense against credential stuffing, denial of service, and authentication brute-force attacks.\n\nCKV_AZURE_11 fails any database firewall rule that sets start_ip_address to 0.0.0.0 and end_ip_address to 255.255.255.255.\n\nReplace the wildcard range by setting start_ip_address and end_ip_address to an explicit authorized IP such as 10.0.0.1.\n\nWhich network access assumption has your team had to unlearn when securing managed database services?"
+}

@@ -1,0 +1,32 @@
+{
+  "rule": {
+    "id": "CKV_AZURE_11",
+    "cloud": "azure",
+    "resource": "azurerm_mssql_firewall_rule",
+    "priority": "P1",
+    "topic": "network-ingress",
+    "enabled": true
+  },
+  "check_name": "Ensure no SQL Databases allow ingress from 0.0.0.0/0 (ANY IP)",
+  "source_url": "https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/azure/SQLServerNoPublicAccess.py",
+  "guideline_url": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-networking-policies/bc-azr-networking-4",
+  "format": "myth",
+  "layout": "myth",
+  "theme": "cartoon",
+  "series": 39,
+  "model": "gemini-3.7-flash",
+  "llm_calls": 2,
+  "repairs_used": 0,
+  "attempts": [
+    {
+      "call": "content",
+      "ok": true
+    },
+    {
+      "call": "diagram",
+      "ok": true
+    }
+  ],
+  "date": "2026-12-17",
+  "skipped_before": []
+}

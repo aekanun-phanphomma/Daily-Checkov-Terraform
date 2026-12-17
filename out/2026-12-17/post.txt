@@ -1,0 +1,17 @@
+Myth: Port 1433 authentication makes setting an Azure SQL firewall range from 0.0.0.0 to 255.255.255.255 safe for remote developer access.
+
+Fact: A firewall rule spanning 0.0.0.0 to 255.255.255.255 exposes the Tabular Data Stream endpoint directly to the entire internet. Anyone on the internet can reach the database server, leaving strong passwords as the single line of defense against credential stuffing, denial of service, and authentication brute-force attacks.
+
+CKV_AZURE_11 fails any database firewall rule that sets start_ip_address to 0.0.0.0 and end_ip_address to 255.255.255.255.
+
+Replace the wildcard range by setting start_ip_address and end_ip_address to an explicit authorized IP such as 10.0.0.1.
+
+Which network access assumption has your team had to unlearn when securing managed database services?
+
+Proof: both versions, verified with Checkov 3.3.29 (bad must FAIL, fix must PASS):
+https://github.com/aekanun-phanphomma/Daily-Checkov-Terraform/tree/main/out/2026-12-17
+
+Check source: https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/azure/SQLServerNoPublicAccess.py
+Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-networking-policies/bc-azr-networking-4
+
+#Terraform #Checkov #DevSecOps #IaC #Azure

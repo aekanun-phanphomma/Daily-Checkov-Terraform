@@ -286,6 +286,16 @@
       "headline": "Whoops. An access key in plain text.",
       "linkedin": null,
       "facebook": "2022532195084495"
+    },
+    {
+      "date": "2026-12-17",
+      "check_id": "CKV_AZURE_11",
+      "cloud": "azure",
+      "format": "myth",
+      "layout": "myth",
+      "headline": "Open SQL to everyone while testing?",
+      "linkedin": null,
+      "facebook": null
     }
   ]
 }
