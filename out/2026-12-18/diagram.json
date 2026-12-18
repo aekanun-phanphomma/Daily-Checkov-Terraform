@@ -1,0 +1,36 @@
+{
+  "headline": "Wildcard admin rights are a trap.",
+  "headline_accent": "a trap.",
+  "sub": "Scoping IAM policies to specific actions and resources keeps workloads contained.",
+  "title": "Restrict IAM policy actions and resources",
+  "attacker": {
+    "type": "user",
+    "label": "Compromised role"
+  },
+  "gate": {
+    "label": "IAM policy document"
+  },
+  "target": {
+    "label": "AWS account"
+  },
+  "attack_label": "Full admin API calls",
+  "risk_callout": "Any identity using this policy gains unrestricted control over every cloud resource.",
+  "control_callout": "Limit actions to explicit API operations and restrict targets to specific resource ARNs.",
+  "code_diff": [
+    "- actions = [\"*\"]",
+    "+ actions = [\"s3:GetObject\"]",
+    "- resources = [\"*\"]",
+    "+ resources = [\"arn:aws:s3:::example-bucket/*\"]"
+  ],
+  "value_table": [
+    {
+      "value": "*",
+      "result": "FAIL"
+    },
+    {
+      "value": "s3:GetObject",
+      "result": "PASS"
+    }
+  ],
+  "layout": "inside"
+}

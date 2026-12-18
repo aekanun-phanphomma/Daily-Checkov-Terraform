@@ -296,6 +296,16 @@
       "headline": "Open SQL to everyone while testing?",
       "linkedin": null,
       "facebook": "1678519706450923"
+    },
+    {
+      "date": "2026-12-18",
+      "check_id": "CKV_AWS_1",
+      "cloud": "aws",
+      "format": "inside",
+      "layout": "inside",
+      "headline": "Wildcard admin rights are a trap.",
+      "linkedin": null,
+      "facebook": null
     }
   ]
 }

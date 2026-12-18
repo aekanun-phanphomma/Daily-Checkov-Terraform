@@ -1,0 +1,19 @@
+Does omitting the effect argument in an IAM policy document statement default to Allow and trigger an administrative privilege check failure?
+
+The scanner inspects statement blocks inside aws_iam_policy_document data sources. It checks three specific attributes within each statement: effect, actions, and resources. The check flags a failure whenever effect is set to Allow (or omitted completely) while both the actions list and resources list contain a wildcard asterisk string. To pass, a statement must either set effect to Deny, narrow actions to explicit API operations, or restrict resources to specific resource Amazon Resource Names.
+
+A surprising detail in the scanning logic is that effect does not need to be declared as Allow to trigger a violation. Because IAM policy statements default to allowing actions when effect is omitted, the scanner treats missing effect attributes as Allow, causing minimal statements with wildcard actions and resources to fail automatically.
+
+Wildcard permissions grant unrestricted administrative access across all AWS services. If credentials tied to such a policy are compromised, an attacker can manipulate infrastructure, exfiltrate sensitive data, or create persistent backdoor access.
+
+Fix this by scoping actions to required API calls such as s3:GetObject and restricting resources to specific resource target ARNs inside the statement block.
+
+How does your team catch over-privileged IAM policies during local development before code reaches pull request review?
+
+Proof: both versions, verified with Checkov 3.3.29 (bad must FAIL, fix must PASS):
+https://github.com/aekanun-phanphomma/Daily-Checkov-Terraform/tree/main/out/2026-12-18
+
+Check source: https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/data/aws/AdminPolicyDocument.py
+Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/iam-23
+
+#Terraform #Checkov #DevSecOps #IaC #AWS

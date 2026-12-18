@@ -1,0 +1,32 @@
+{
+  "rule": {
+    "id": "CKV_AWS_1",
+    "cloud": "aws",
+    "resource": "aws_iam_policy_document",
+    "priority": "P1",
+    "topic": "iam-wildcard",
+    "enabled": true
+  },
+  "check_name": "Ensure IAM policies that allow full \"*-*\" administrative privileges are not created",
+  "source_url": "https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/data/aws/AdminPolicyDocument.py",
+  "guideline_url": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/iam-23",
+  "format": "inside",
+  "layout": "inside",
+  "theme": "cartoon",
+  "series": 40,
+  "model": "gemini-3.7-flash",
+  "llm_calls": 2,
+  "repairs_used": 0,
+  "attempts": [
+    {
+      "call": "content",
+      "ok": true
+    },
+    {
+      "call": "diagram",
+      "ok": true
+    }
+  ],
+  "date": "2026-12-18",
+  "skipped_before": []
+}
