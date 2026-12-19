@@ -306,6 +306,16 @@
       "headline": "Wildcard admin rights are a trap.",
       "linkedin": null,
       "facebook": "1024524490728522"
+    },
+    {
+      "date": "2026-12-19",
+      "check_id": "CKV_AZURE_189",
+      "cloud": "azure",
+      "format": "timeline",
+      "layout": "path",
+      "headline": "Your vault endpoint is open to everyone.",
+      "linkedin": null,
+      "facebook": null
     }
   ]
 }

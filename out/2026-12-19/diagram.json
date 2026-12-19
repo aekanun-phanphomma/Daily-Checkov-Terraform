@@ -1,0 +1,30 @@
+{
+  "headline": "Your vault endpoint is open to everyone.",
+  "headline_accent": "everyone.",
+  "sub": "Default network settings leave secrets reachable over public endpoints.",
+  "title": "Disable public network access on Azure Key Vault",
+  "attacker": {
+    "type": "internet",
+    "label": "Anonymous attacker"
+  },
+  "gate": {
+    "label": "Public access switch"
+  },
+  "target": {
+    "label": "Key Vault secrets"
+  },
+  "attack_label": "HTTPS / REST API",
+  "risk_callout": "Anyone on the internet can probe the vault authentication endpoint.",
+  "control_callout": "Disabling public access blocks requests outside private endpoints.",
+  "steps": [
+    "An attacker scans for Azure Key Vault DNS names on the internet",
+    "The public endpoint responds and confirms the vault name exists",
+    "The attacker attempts credential stuffing against the vault API",
+    "Leaked credentials allow reading private keys and secrets"
+  ],
+  "code_diff": [
+    "- public_network_access_enabled = true",
+    "+ public_network_access_enabled = false"
+  ],
+  "layout": "path"
+}

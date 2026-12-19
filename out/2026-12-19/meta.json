@@ -1,0 +1,32 @@
+{
+  "rule": {
+    "id": "CKV_AZURE_189",
+    "cloud": "azure",
+    "resource": "azurerm_key_vault",
+    "priority": "P1",
+    "topic": "public-exposure",
+    "enabled": true
+  },
+  "check_name": "Ensure that Azure Key Vault disables public network access",
+  "source_url": "https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/azure/KeyVaultDisablesPublicNetworkAccess.py",
+  "guideline_url": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-networking-policies/azr-networking-189",
+  "format": "timeline",
+  "layout": "path",
+  "theme": "cartoon",
+  "series": 41,
+  "model": "gemini-3.7-flash",
+  "llm_calls": 2,
+  "repairs_used": 0,
+  "attempts": [
+    {
+      "call": "content",
+      "ok": true
+    },
+    {
+      "call": "diagram",
+      "ok": true
+    }
+  ],
+  "date": "2026-12-19",
+  "skipped_before": []
+}

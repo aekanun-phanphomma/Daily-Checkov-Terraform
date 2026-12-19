@@ -1,0 +1,15 @@
+You deploy an Azure Key Vault with public_network_access_enabled set to true.
+Step 1: An external attacker discovers the public Key Vault endpoint over DNS and connects across public HTTPS.
+Step 2: The attacker uses leaked or phished Microsoft Entra credentials to authenticate directly against the Key Vault REST API without needing internal network access.
+Step 3: The attacker queries secret metadata and exfiltrates encryption keys directly across the internet.
+The security check flags key vaults that leave public network access enabled without network filtering.
+Set public_network_access_enabled to false to block all internet traffic and require private endpoints.
+Would your deployment pipeline have caught and blocked this public endpoint before apply?
+
+Proof: both versions, verified with Checkov 3.3.29 (bad must FAIL, fix must PASS):
+https://github.com/aekanun-phanphomma/Daily-Checkov-Terraform/tree/main/out/2026-12-19
+
+Check source: https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/azure/KeyVaultDisablesPublicNetworkAccess.py
+Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-networking-policies/azr-networking-189
+
+#Terraform #Checkov #DevSecOps #IaC #Azure
