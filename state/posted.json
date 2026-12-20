@@ -316,6 +316,16 @@
       "headline": "Your vault endpoint is open to everyone.",
       "linkedin": null,
       "facebook": "1530239525642828"
+    },
+    {
+      "date": "2026-12-20",
+      "check_id": "CKV_GCP_18",
+      "cloud": "gcp",
+      "format": "review",
+      "layout": "review",
+      "headline": "Anyone can reach the Kubernetes API.",
+      "linkedin": null,
+      "facebook": null
     }
   ]
 }

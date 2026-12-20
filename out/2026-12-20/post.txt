@@ -1,0 +1,16 @@
+A pull request enabling external access on our staging GKE cluster is waiting on review with a single cidr_block entry set to 0.0.0.0/0.
+
+I cannot approve this change. Setting cidr_block to 0.0.0.0/0 inside master_authorized_networks_config exposes the Kubernetes API server on port 443 to the entire internet. Anyone across the public web can probe the control plane endpoint directly, which invites brute-force authentication attacks and exposes the cluster to unpatched API server flaws.
+
+Please update cidr_block to our corporate NAT gateway range, such as 198.51.100.0/24. If remote developers need access to kubectl, they should connect through our VPN rather than leaving the control plane endpoint reachable from everywhere.
+
+CKV_GCP_18 would have caught this wide-open control plane rule automatically before merge.
+Never approve broad CIDR allocations on administrative endpoints just to bypass VPN configuration.
+
+Proof: both versions, verified with Checkov 3.3.29 (bad must FAIL, fix must PASS):
+https://github.com/aekanun-phanphomma/Daily-Checkov-Terraform/tree/main/out/2026-12-20
+
+Check source: https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/gcp/GKEPublicControlPlane.py
+Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/bc-gcp-kubernetes-10
+
+#Terraform #Checkov #DevSecOps #IaC #GoogleCloud

@@ -1,0 +1,29 @@
+{
+  "headline": "Anyone can reach the Kubernetes API.",
+  "headline_accent": "Anyone",
+  "sub": "A pull request opened GKE control plane access to 0.0.0.0/0. Let's fix that.",
+  "title": "Restricting GKE master authorized networks",
+  "attacker": {
+    "type": "internet",
+    "label": "Internet scanner"
+  },
+  "gate": {
+    "label": "Authorized networks"
+  },
+  "target": {
+    "label": "GKE control plane"
+  },
+  "ally": {
+    "label": "Office subnet"
+  },
+  "attack_label": "Kubernetes API (HTTPS)",
+  "risk_callout": "Allowing 0.0.0.0/0 leaves the Kubernetes control plane open to external probing.",
+  "control_callout": "Master authorized networks restrict cluster control plane access to specific CIDRs.",
+  "code_diff": [
+    "- cidr_block = \"0.0.0.0/0\"",
+    "+ cidr_block = \"198.51.100.0/24\""
+  ],
+  "bubble_bad": "This opens the API to 0.0.0.0/0. Can we restrict it?",
+  "bubble_good": "Scoped to the trusted office IP block. Approved!",
+  "layout": "review"
+}

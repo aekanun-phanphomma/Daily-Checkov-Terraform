@@ -1,0 +1,38 @@
+{
+  "rule": {
+    "id": "CKV_GCP_18",
+    "cloud": "gcp",
+    "resource": "google_container_cluster",
+    "priority": "P1",
+    "topic": "public-exposure",
+    "enabled": true
+  },
+  "check_name": "Ensure GKE Control Plane is not public",
+  "source_url": "https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/gcp/GKEPublicControlPlane.py",
+  "guideline_url": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/bc-gcp-kubernetes-10",
+  "format": "review",
+  "layout": "review",
+  "theme": "cartoon",
+  "series": 42,
+  "model": "gemini-3.7-flash",
+  "llm_calls": 3,
+  "repairs_used": 1,
+  "attempts": [
+    {
+      "call": "content",
+      "ok": false,
+      "gate": "G5 good must PASS",
+      "detail": "expected CKV_GCP_18 passed and none of ['CKV_GCP_18', 'CKV_GCP_25'] failed. Results:\n[\n {\n  \"check_id\": \"CKV_GCP_18\",\n  \"result\": \"PASSED\",\n  \"resource\": \"google_container_cluster.example\",\n  \"evaluated_keys\": [\n   \"master_authorized_networks_config/[0]/cidr_blocks\"\n  ]\n },\n {\n  \"check_id\": \"CKV_GCP_25\",\n  \"result\": \"FAILED\",\n  \"resource\": \"google_container_cluster.example\",\n  \"evaluated_keys\": [\n   \"private_cluster_config\"\n  ]\n }\n]"
+    },
+    {
+      "call": "content/repair-1",
+      "ok": true
+    },
+    {
+      "call": "diagram",
+      "ok": true
+    }
+  ],
+  "date": "2026-12-20",
+  "skipped_before": []
+}
