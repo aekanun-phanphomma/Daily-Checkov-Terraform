@@ -1,0 +1,10 @@
+{
+  "bad_tf": "resource \"aws_iam_role\" \"example\" {\n  name = \"example-eks-role\"\n  assume_role_policy = jsonencode({\n    Version = \"2012-10-17\"\n    Statement = [{\n      Action = \"sts:AssumeRole\"\n      Effect = \"Allow\"\n      Principal = {\n        Service = \"eks.amazonaws.com\"\n      }\n    }]\n  })\n}\n\nresource \"aws_eks_cluster\" \"example\" {\n  name     = \"example-cluster\"\n  role_arn = aws_iam_role.example.arn\n\n  vpc_config {\n    subnet_ids          = [\"subnet-12345678\", \"subnet-87654321\"]\n    public_access_cidrs = [\"0.0.0.0/0\"]\n  }\n}\n",
+  "good_tf": "resource \"aws_iam_role\" \"example\" {\n  name = \"example-eks-role\"\n  assume_role_policy = jsonencode({\n    Version = \"2012-10-17\"\n    Statement = [{\n      Action = \"sts:AssumeRole\"\n      Effect = \"Allow\"\n      Principal = {\n        Service = \"eks.amazonaws.com\"\n      }\n    }]\n  })\n}\n\nresource \"aws_eks_cluster\" \"example\" {\n  name     = \"example-cluster\"\n  role_arn = aws_iam_role.example.arn\n\n  vpc_config {\n    subnet_ids          = [\"subnet-12345678\", \"subnet-87654321\"]\n    public_access_cidrs = [\"10.0.0.0/16\"] # FIX: Restrict public access CIDR range\n  }\n}\n",
+  "why_it_matters": [
+    "An unrestricted public access CIDR allows any internet host to reach the Kubernetes API server endpoint of the EKS cluster.",
+    "Attackers on the public internet can send malicious API requests and attempt brute-force authentication against the control plane.",
+    "Restricting public access CIDRs to private network blocks ensures that management traffic flows only from trusted enterprise IPs."
+  ],
+  "post_en": "Open network ranges on an Amazon EKS cluster control plane allow any internet host to reach the Kubernetes API server endpoint over HTTPS.\nLocking down the cluster requires restricting public_access_cidrs to trusted network blocks rather than an open range.\nThis configuration change blocks unauthorized external connection attempts and brute-force attacks against the management API.\nCKV_AWS_38 fails the first version and passes the second."
+}

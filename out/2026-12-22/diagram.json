@@ -1,0 +1,29 @@
+{
+  "headline": "Whoops. Your EKS API is open to everyone.",
+  "headline_accent": "everyone.",
+  "sub": "This cluster builds fine, but Checkov flags it. Can you spot the line?",
+  "title": "Restrict EKS cluster endpoint public CIDRs",
+  "attacker": {
+    "type": "internet",
+    "label": "Untrusted network"
+  },
+  "gate": {
+    "label": "Public access CIDR"
+  },
+  "target": {
+    "label": "EKS control plane"
+  },
+  "ally": {
+    "label": "Internal network"
+  },
+  "attack_label": "Kubernetes API",
+  "risk_callout": "Anyone on the public internet can attempt to reach the Kubernetes API server.",
+  "control_callout": "Restricting public CIDRs limits API access to trusted CIDR blocks.",
+  "bubble_bad": "Psst... that CIDR lets the whole internet reach the API!",
+  "bubble_good": "Only approved IP ranges can connect now!",
+  "code_diff": [
+    "- public_access_cidrs = [\"0.0.0.0/0\"]",
+    "+ public_access_cidrs = [\"10.0.0.0/16\"]"
+  ],
+  "layout": "spot"
+}

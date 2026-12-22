@@ -1,0 +1,67 @@
+{
+  "rule": {
+    "id": "CKV_AWS_38",
+    "cloud": "aws",
+    "resource": "aws_eks_cluster",
+    "priority": "P1",
+    "topic": "network-ingress",
+    "enabled": true
+  },
+  "check_name": "Ensure Amazon EKS public endpoint not accessible to 0.0.0.0/0",
+  "source_url": "https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/aws/EKSPublicAccessCIDR.py",
+  "guideline_url": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-kubernetes-policies/bc-aws-kubernetes-1",
+  "format": "oneline",
+  "layout": "spot",
+  "theme": "cartoon",
+  "series": 43,
+  "model": "gemini-3.7-flash",
+  "llm_calls": 3,
+  "repairs_used": 1,
+  "attempts": [
+    {
+      "call": "content",
+      "ok": false,
+      "gate": "G6b fresh",
+      "detail": "first line opens with a stock word: 'Unrestricted public access to an Amazon EKS cluster control '"
+    },
+    {
+      "call": "content/repair-1",
+      "ok": true
+    },
+    {
+      "call": "diagram",
+      "ok": true
+    }
+  ],
+  "date": "2026-12-22",
+  "skipped_before": [
+    {
+      "check_id": "CKV_AWS_277",
+      "reason": "G8 render: diagram content does not fit the 1200x1500 canvas (page); shorten labels, callouts or code_diff",
+      "attempts": [
+        {
+          "call": "content",
+          "ok": true
+        },
+        {
+          "call": "diagram",
+          "ok": false,
+          "gate": "G8 render",
+          "detail": "diagram content does not fit the 1200x1500 canvas (page); shorten labels, callouts or code_diff"
+        },
+        {
+          "call": "diagram/repair-1",
+          "ok": false,
+          "gate": "G8 render",
+          "detail": "diagram content does not fit the 1200x1500 canvas (page); shorten labels, callouts or code_diff"
+        },
+        {
+          "call": "diagram/repair-2",
+          "ok": false,
+          "gate": "G8 render",
+          "detail": "diagram content does not fit the 1200x1500 canvas (page); shorten labels, callouts or code_diff"
+        }
+      ]
+    }
+  ]
+}

@@ -326,6 +326,16 @@
       "headline": "Anyone can reach the Kubernetes API.",
       "linkedin": null,
       "facebook": "4668499666761715"
+    },
+    {
+      "date": "2026-12-22",
+      "check_id": "CKV_AWS_38",
+      "cloud": "aws",
+      "format": "oneline",
+      "layout": "spot",
+      "headline": "Whoops. Your EKS API is open to everyone.",
+      "linkedin": null,
+      "facebook": null
     }
   ]
 }
