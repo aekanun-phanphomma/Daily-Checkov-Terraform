@@ -1,0 +1,10 @@
+{
+  "bad_tf": "resource \"azurerm_redis_cache\" \"example\" {\n  name                          = \"example-redis\"\n  location                      = \"eastus\"\n  resource_group_name           = \"example-resources\"\n  capacity                      = 1\n  family                        = \"C\"\n  sku_name                      = \"Standard\"\n  public_network_access_enabled = true\n}\n",
+  "good_tf": "resource \"azurerm_redis_cache\" \"example\" {\n  name                          = \"example-redis\"\n  location                      = \"eastus\"\n  resource_group_name           = \"example-resources\"\n  capacity                      = 1\n  family                        = \"C\"\n  sku_name                      = \"Standard\"\n  public_network_access_enabled = false # FIX: disable public network access\n}\n",
+  "why_it_matters": [
+    "Azure Cache for Redis instances with public access enabled accept connections over the public internet to their public IP endpoint.",
+    "An attacker who discovers the endpoint can attempt access key brute-forcing or initiate denial of service against port 6379 or 6380.",
+    "Setting public_network_access_enabled to false restricts access to private endpoints within a controlled virtual network."
+  ],
+  "post_en": "Myth: Azure Cache for Redis access keys are enough to secure the cache without network isolation.\n\nFact: Enabling public network access opens port 6379 or 6380 directly to internet traffic. Attackers who discover the public endpoint can send automated authentication payloads or attempt denial of service against the cache management layer over TLS.\n\nInfrastructure scanners flag redis cache instances that permit internet-wide inbound routing.\n\nSet public_network_access_enabled to false on the azurerm_redis_cache resource and use private endpoints instead.\n\nWhich security assumption has your team had to unlearn when securing managed databases?"
+}

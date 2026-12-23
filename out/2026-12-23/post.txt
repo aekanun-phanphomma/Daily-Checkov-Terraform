@@ -1,0 +1,17 @@
+Myth: Azure Cache for Redis access keys are enough to secure the cache without network isolation.
+
+Fact: Enabling public network access opens port 6379 or 6380 directly to internet traffic. Attackers who discover the public endpoint can send automated authentication payloads or attempt denial of service against the cache management layer over TLS.
+
+Infrastructure scanners flag redis cache instances that permit internet-wide inbound routing.
+
+Set public_network_access_enabled to false on the azurerm_redis_cache resource and use private endpoints instead.
+
+Which security assumption has your team had to unlearn when securing managed databases?
+
+Proof: both versions, verified with Checkov 3.3.29 (bad must FAIL, fix must PASS):
+https://github.com/aekanun-phanphomma/Daily-Checkov-Terraform/tree/main/out/2026-12-23
+
+Check source: https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/azure/RedisCachePublicNetworkAccessEnabled.py
+Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-networking-policies/ensure-that-azure-cache-for-redis-disables-public-network-access
+
+#Terraform #Checkov #DevSecOps #IaC #Azure

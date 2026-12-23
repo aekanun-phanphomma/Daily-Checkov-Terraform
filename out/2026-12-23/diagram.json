@@ -1,0 +1,26 @@
+{
+  "headline": "Redis on public internet is fine?",
+  "headline_accent": "fine?",
+  "sub": "Why enabling public access on Azure Redis Cache triggers security alerts.",
+  "title": "Disable public network access on Azure Redis Cache",
+  "attacker": {
+    "type": "internet",
+    "label": "Anonymous attacker"
+  },
+  "gate": {
+    "label": "Public access flag"
+  },
+  "target": {
+    "label": "Azure Redis Cache"
+  },
+  "attack_label": "Direct Redis connections",
+  "risk_callout": "Exposing Redis publicly allows internet hosts to probe and attack the cache.",
+  "control_callout": "Disabling public network access restricts connections to private endpoints.",
+  "myth": "Redis access keys alone safely protect an internet-exposed cache instance.",
+  "fact": "Public endpoints allow anyone on the internet to attempt brute-force or exploit cache flaws.",
+  "code_diff": [
+    "- public_network_access_enabled = true",
+    "+ public_network_access_enabled = false"
+  ],
+  "layout": "myth"
+}

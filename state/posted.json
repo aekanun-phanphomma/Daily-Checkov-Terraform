@@ -336,6 +336,16 @@
       "headline": "Whoops. Your EKS API is open to everyone.",
       "linkedin": null,
       "facebook": "4553097021611615"
+    },
+    {
+      "date": "2026-12-23",
+      "check_id": "CKV_AZURE_89",
+      "cloud": "azure",
+      "format": "myth",
+      "layout": "myth",
+      "headline": "Redis on public internet is fine?",
+      "linkedin": null,
+      "facebook": null
     }
   ]
 }

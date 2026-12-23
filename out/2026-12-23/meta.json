@@ -1,0 +1,32 @@
+{
+  "rule": {
+    "id": "CKV_AZURE_89",
+    "cloud": "azure",
+    "resource": "azurerm_redis_cache",
+    "priority": "P1",
+    "topic": "public-exposure",
+    "enabled": true
+  },
+  "check_name": "Ensure that Azure Cache for Redis disables public network access",
+  "source_url": "https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/azure/RedisCachePublicNetworkAccessEnabled.py",
+  "guideline_url": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-networking-policies/ensure-that-azure-cache-for-redis-disables-public-network-access",
+  "format": "myth",
+  "layout": "myth",
+  "theme": "cartoon",
+  "series": 44,
+  "model": "gemini-3.5-flash",
+  "llm_calls": 2,
+  "repairs_used": 0,
+  "attempts": [
+    {
+      "call": "content",
+      "ok": true
+    },
+    {
+      "call": "diagram",
+      "ok": true
+    }
+  ],
+  "date": "2026-12-23",
+  "skipped_before": []
+}
