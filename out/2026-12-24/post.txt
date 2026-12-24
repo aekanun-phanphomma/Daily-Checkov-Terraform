@@ -1,0 +1,19 @@
+Can you grant function invocation to allAuthenticatedUsers and still pass your IAM static analysis?
+
+When evaluating IAM bindings and members for Cloud Functions, the check specifically reads the member argument on member resources or the members list on binding resources. It fails the resource when member equals allUsers or when allUsers is included in the members array. Any other string value results in a pass.
+
+A detail that surprises many engineers is that allAuthenticatedUsers passes this check completely. Because the logic looks strictly for allUsers, opening an endpoint to any valid Google identity across the world will not trigger a failure.
+
+Allowing allUsers permits unauthenticated internet traffic to invoke serverless execution paths directly over HTTP. Anyone can trigger arbitrary function executions, exhaust backend concurrency quotas, and escalate compute billing without supplying authentication headers.
+
+To resolve this issue, set the member argument to an explicit authorized identity such as a service account email rather than allUsers.
+
+What custom policies do you enforce alongside static analysis to catch allAuthenticatedUsers?
+
+Proof: both versions, verified with Checkov 3.3.29 (bad must FAIL, fix must PASS):
+https://github.com/aekanun-phanphomma/Daily-Checkov-Terraform/tree/main/out/2026-12-24
+
+Check source: https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/gcp/CloudFunctionsShouldNotBePublic.py
+Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-general-policies/bc-google-cloud-107
+
+#Terraform #Checkov #DevSecOps #IaC #GoogleCloud

@@ -1,0 +1,34 @@
+{
+  "headline": "Keep unauthenticated users off Cloud Functions",
+  "headline_accent": "Cloud Functions",
+  "sub": "Granting allUsers the invoker role allows anyone on the internet to call your function.",
+  "title": "Restricting Cloud Function invoker IAM member",
+  "attacker": {
+    "type": "internet",
+    "label": "Anonymous caller"
+  },
+  "gate": {
+    "label": "Function IAM policy"
+  },
+  "target": {
+    "label": "Cloud Function"
+  },
+  "attack_label": "Unauthenticated invocation",
+  "risk_callout": "Setting member to allUsers allows anyone to execute your serverless function.",
+  "control_callout": "Restrict the invoker role to authorized service accounts or specific principals.",
+  "code_diff": [
+    "- member = \"allUsers\"",
+    "+ member = \"serviceAccount:sa@example-project.iam.gserviceaccount.com\""
+  ],
+  "value_table": [
+    {
+      "value": "allUsers",
+      "result": "FAIL"
+    },
+    {
+      "value": "UNKNOWN",
+      "result": "PASS"
+    }
+  ],
+  "layout": "inside"
+}

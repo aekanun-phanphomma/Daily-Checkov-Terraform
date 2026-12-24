@@ -346,6 +346,16 @@
       "headline": "Redis on public internet is fine?",
       "linkedin": null,
       "facebook": "1861147785967230"
+    },
+    {
+      "date": "2026-12-24",
+      "check_id": "CKV_GCP_107",
+      "cloud": "gcp",
+      "format": "inside",
+      "layout": "inside",
+      "headline": "Keep unauthenticated users off Cloud Functions",
+      "linkedin": null,
+      "facebook": null
     }
   ]
 }
