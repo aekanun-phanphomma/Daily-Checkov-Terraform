@@ -1,0 +1,31 @@
+{
+  "headline": "A wildcard principal invites anyone.",
+  "headline_accent": "invites anyone.",
+  "sub": "Granting read access to star lets any anonymous requester download your objects.",
+  "title": "Restrict S3 bucket policy principal to trusted account",
+  "attacker": {
+    "type": "internet",
+    "label": "Anonymous internet"
+  },
+  "gate": {
+    "label": "Bucket policy"
+  },
+  "target": {
+    "label": "S3 bucket"
+  },
+  "attack_label": "s3:GetObject",
+  "risk_callout": "Any anonymous user on the web can read bucket contents.",
+  "control_callout": "Scope bucket policy principals to authorized AWS accounts.",
+  "steps": [
+    "An unauthenticated user queries the public S3 endpoint",
+    "The bucket policy matches the wildcard principal statement",
+    "The requester pulls sensitive data objects directly"
+  ],
+  "code_diff": [
+    "- Principal = \"*\"",
+    "+ Principal = {",
+    "+ AWS = \"arn:aws:iam::123456789012:root\"",
+    "+ }"
+  ],
+  "layout": "path"
+}

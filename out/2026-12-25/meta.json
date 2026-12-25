@@ -1,0 +1,32 @@
+{
+  "rule": {
+    "id": "CKV_AWS_70",
+    "cloud": "aws",
+    "resource": "aws_s3_bucket_policy",
+    "priority": "P1",
+    "topic": "public-exposure",
+    "enabled": true
+  },
+  "check_name": "Ensure S3 bucket does not allow an action with any Principal",
+  "source_url": "https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/aws/S3AllowsAnyPrincipal.py",
+  "guideline_url": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/s3-policies/bc-aws-s3-23",
+  "format": "timeline",
+  "layout": "path",
+  "theme": "cartoon",
+  "series": 46,
+  "model": "gemini-3.7-flash",
+  "llm_calls": 2,
+  "repairs_used": 0,
+  "attempts": [
+    {
+      "call": "content",
+      "ok": true
+    },
+    {
+      "call": "diagram",
+      "ok": true
+    }
+  ],
+  "date": "2026-12-25",
+  "skipped_before": []
+}

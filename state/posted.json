@@ -356,6 +356,16 @@
       "headline": "Keep unauthenticated users off Cloud Functions",
       "linkedin": null,
       "facebook": "1003348239202720"
+    },
+    {
+      "date": "2026-12-25",
+      "check_id": "CKV_AWS_70",
+      "cloud": "aws",
+      "format": "timeline",
+      "layout": "path",
+      "headline": "A wildcard principal invites anyone.",
+      "linkedin": null,
+      "facebook": null
     }
   ]
 }
