@@ -1,0 +1,29 @@
+{
+  "headline": "Watch out, UDP is open to all.",
+  "headline_accent": "open to all",
+  "sub": "An inbound security rule allows UDP from any source address.",
+  "title": "Restrict inbound UDP access in network security rules",
+  "attacker": {
+    "type": "internet",
+    "label": "Internet traffic"
+  },
+  "gate": {
+    "label": "NSG security rule"
+  },
+  "target": {
+    "label": "Internal subnet VM"
+  },
+  "ally": {
+    "label": "VNet 10.0.0.0/16"
+  },
+  "attack_label": "UDP 53 traffic",
+  "risk_callout": "Open UDP services can be targeted by reflection attacks and unauthorized probes.",
+  "control_callout": "Restrict source addresses to private ranges like 10.0.0.0/16 to block internet probes.",
+  "bubble_bad": "Wildcard source lets anyone reach UDP port 53.",
+  "bubble_good": "Restricting source to 10.0.0.0/16 looks great!",
+  "code_diff": [
+    "- source_address_prefix = \"*\"",
+    "+ source_address_prefix = \"10.0.0.0/16\""
+  ],
+  "layout": "review"
+}

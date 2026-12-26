@@ -1,0 +1,32 @@
+{
+  "rule": {
+    "id": "CKV_AZURE_77",
+    "cloud": "azure",
+    "resource": "azurerm_network_security_rule",
+    "priority": "P1",
+    "topic": "network-ingress",
+    "enabled": true
+  },
+  "check_name": "Ensure that UDP Services are restricted from the Internet",
+  "source_url": "https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/azure/NSGRuleUDPAccessRestricted.py",
+  "guideline_url": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-networking-policies/ensure-that-udp-services-are-restricted-from-the-internet",
+  "format": "review",
+  "layout": "review",
+  "theme": "cartoon",
+  "series": 47,
+  "model": "gemini-3.7-flash",
+  "llm_calls": 2,
+  "repairs_used": 0,
+  "attempts": [
+    {
+      "call": "content",
+      "ok": true
+    },
+    {
+      "call": "diagram",
+      "ok": true
+    }
+  ],
+  "date": "2026-12-26",
+  "skipped_before": []
+}
