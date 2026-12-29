@@ -1,0 +1,67 @@
+{
+  "rule": {
+    "id": "CKV_GCP_99",
+    "cloud": "gcp",
+    "resource": "google_pubsub_topic_iam_member",
+    "priority": "P1",
+    "topic": "public-exposure",
+    "enabled": true
+  },
+  "check_name": "Ensure that Pub/Sub Topics are not anonymously or publicly accessible",
+  "source_url": "https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/gcp/PubSubPrivateTopic.py",
+  "guideline_url": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-public-policies/ensure-gcp-pubsub-topic-is-not-anonymously-or-publicly-accessible",
+  "format": "oneline",
+  "layout": "spot",
+  "theme": "cartoon",
+  "series": 48,
+  "model": "gemini-3.5-flash-lite",
+  "llm_calls": 3,
+  "repairs_used": 1,
+  "attempts": [
+    {
+      "call": "content",
+      "ok": true
+    },
+    {
+      "call": "diagram",
+      "ok": false,
+      "gate": "G7 diagram",
+      "detail": "- at bubble_bad: 'Psst... one line here lets any anonymous user publish messages!' is too long\n- at headline: 'Uh oh. Pub/Sub topic allows allUsers to publish.' is too long\n- at title: 'Fix Pub/Sub topic IAM member to restrict public publish access' is too long"
+    },
+    {
+      "call": "diagram/repair-1",
+      "ok": true
+    }
+  ],
+  "date": "2026-12-29",
+  "skipped_before": [
+    {
+      "check_id": "CKV_GCP_11",
+      "reason": "G8 render: diagram content does not fit the 1200x1500 canvas (page); shorten labels, callouts or code_diff",
+      "attempts": [
+        {
+          "call": "content",
+          "ok": true
+        },
+        {
+          "call": "diagram",
+          "ok": false,
+          "gate": "G7 diagram",
+          "detail": "- at control_callout: 'Restricting authorized networks to specific CIDR ranges stops external access from unknown sources.' is too long\n- at risk_callout: 'Leaving the database accessible from any IP address allows unauthorized actors to attempt connections.' is too long"
+        },
+        {
+          "call": "diagram/repair-1",
+          "ok": false,
+          "gate": "G8 render",
+          "detail": "diagram content does not fit the 1200x1500 canvas (page); shorten labels, callouts or code_diff"
+        },
+        {
+          "call": "diagram/repair-2",
+          "ok": false,
+          "gate": "G8 render",
+          "detail": "diagram content does not fit the 1200x1500 canvas (page); shorten labels, callouts or code_diff"
+        }
+      ]
+    }
+  ]
+}

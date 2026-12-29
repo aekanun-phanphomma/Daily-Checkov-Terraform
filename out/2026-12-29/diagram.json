@@ -1,0 +1,29 @@
+{
+  "headline": "Uh oh. The topic is open to allUsers.",
+  "headline_accent": "allUsers.",
+  "sub": "This Terraform is valid. Checkov still says no. Can you find the line?",
+  "title": "Fix topic IAM member",
+  "attacker": {
+    "type": "internet",
+    "label": "Anonymous internet"
+  },
+  "gate": {
+    "label": "Topic IAM member"
+  },
+  "target": {
+    "label": "Pub/Sub topic"
+  },
+  "ally": {
+    "label": "Developer user"
+  },
+  "attack_label": "pubsub publish",
+  "risk_callout": "Public principals allow anyone on the internet to send messages to the topic.",
+  "control_callout": "Binding access to a specific identity ensures only authorized principals publish messages.",
+  "code_diff": [
+    "- member = \"allUsers\"",
+    "+ member = \"user:developer@example.com\""
+  ],
+  "bubble_bad": "Psst... one line lets any anonymous user publish!",
+  "bubble_good": "Only the specific developer user gets access now. Phew!",
+  "layout": "spot"
+}

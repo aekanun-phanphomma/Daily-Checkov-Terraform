@@ -1,0 +1,10 @@
+{
+  "bad_tf": "resource \"google_pubsub_topic\" \"example\" {\n  name = \"example-topic\"\n}\n\nresource \"google_pubsub_topic_iam_member\" \"example\" {\n  topic  = google_pubsub_topic.example.name\n  role   = \"roles/pubsub.publisher\"\n  member = \"allUsers\"\n}\n",
+  "good_tf": "resource \"google_pubsub_topic\" \"example\" {\n  name = \"example-topic\"\n}\n\nresource \"google_pubsub_topic_iam_member\" \"example\" {\n  topic  = google_pubsub_topic.example.name\n  role   = \"roles/pubsub.publisher\"\n  member = \"user:developer@example.com\" # FIX: Remove public principal access\n}\n",
+  "why_it_matters": [
+    "Attacking an overly permissive Pub/Sub topic allows anonymous internet actors to publish or consume event messages through the Google Cloud API.",
+    "Granting allUsers or allAuthenticatedUsers access to topic IAM policies bypasses organizational boundaries and exposes internal event streams.",
+    "Restricting the IAM member to specific authenticated identities blocks unauthorized message injection and data leakage."
+  ],
+  "post_en": "Anonymous internet users gain direct access to message queues when cloud pub/sub topics receive public IAM member assignments.\nRestrict the member argument to a specific service account or user identity instead of allUsers.\nThis change blocks unauthorized external publishers and subscribers from reaching internal event streams.\nCKV_GCP_99 fails the first version and passes the second."
+}

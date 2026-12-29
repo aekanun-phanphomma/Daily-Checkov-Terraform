@@ -376,6 +376,16 @@
       "headline": "Watch out, UDP is open to all.",
       "linkedin": null,
       "facebook": "1708769430628766"
+    },
+    {
+      "date": "2026-12-29",
+      "check_id": "CKV_GCP_99",
+      "cloud": "gcp",
+      "format": "oneline",
+      "layout": "spot",
+      "headline": "Uh oh. The topic is open to allUsers.",
+      "linkedin": null,
+      "facebook": null
     }
   ]
 }
