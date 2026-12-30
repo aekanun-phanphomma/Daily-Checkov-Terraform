@@ -1,0 +1,10 @@
+{
+  "bad_tf": "resource \"aws_lambda_function_url\" \"example\" {\n  function_name      = \"example-func\"\n  authorization_type = \"NONE\"\n}\n",
+  "good_tf": "resource \"aws_lambda_function_url\" \"example\" {\n  function_name      = \"example-func\"\n  authorization_type = \"AWS_IAM\" # FIX: require IAM authentication for function invocations\n}\n",
+  "why_it_matters": [
+    "Anonymous internet callers can invoke the HTTPS endpoint directly without presenting any credentials or authentication tokens.",
+    "Unauthenticated invocations can cause excessive compute billing, deplete function concurrency pools, or execute sensitive backend logic.",
+    "Configuring AWS_IAM authorization requires callers to sign requests using SigV4 credentials with explicit invocation permissions."
+  ],
+  "post_en": "Myth: HTTPS URLs assigned to Lambda functions remain secure as long as their randomized endpoints are kept secret.\n\nFact: Anyone with the endpoint address can send HTTP POST or GET requests directly across the public internet without providing credentials. Bypassing authentication enables arbitrary callers to exhaust your AWS account concurrency pool, incur excessive billing, and invoke internal business logic.\n\nThe policy fails whenever a function URL permits anonymous invocations instead of enforcing credential checks.\n\nSet the authorization_type argument to AWS_IAM so that callers must sign requests using AWS Signature Version 4.\n\nWhich security assumption has your team had to unlearn when configuring serverless endpoints?"
+}

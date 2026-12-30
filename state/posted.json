@@ -386,6 +386,16 @@
       "headline": "Uh oh. The topic is open to allUsers.",
       "linkedin": null,
       "facebook": "4680013438945846"
+    },
+    {
+      "date": "2026-12-30",
+      "check_id": "CKV_AWS_258",
+      "cloud": "aws",
+      "format": "myth",
+      "layout": "myth",
+      "headline": "Is a public Lambda URL safe?",
+      "linkedin": null,
+      "facebook": null
     }
   ]
 }

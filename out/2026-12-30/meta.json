@@ -1,0 +1,32 @@
+{
+  "rule": {
+    "id": "CKV_AWS_258",
+    "cloud": "aws",
+    "resource": "aws_lambda_function_url",
+    "priority": "P1",
+    "topic": "public-exposure",
+    "enabled": true
+  },
+  "check_name": "Ensure that Lambda function URLs AuthType is not None",
+  "source_url": "https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/aws/LambdaFunctionURLAuth.py",
+  "guideline_url": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/ensure-aws-authtype-for-your-lambda-function-urls-is-defined",
+  "format": "myth",
+  "layout": "myth",
+  "theme": "cartoon",
+  "series": 49,
+  "model": "gemini-3.5-flash",
+  "llm_calls": 2,
+  "repairs_used": 0,
+  "attempts": [
+    {
+      "call": "content",
+      "ok": true
+    },
+    {
+      "call": "diagram",
+      "ok": true
+    }
+  ],
+  "date": "2026-12-30",
+  "skipped_before": []
+}

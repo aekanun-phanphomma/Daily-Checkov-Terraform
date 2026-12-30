@@ -1,0 +1,26 @@
+{
+  "headline": "Is a public Lambda URL safe?",
+  "headline_accent": "safe?",
+  "sub": "Setting authorization_type to NONE allows anyone to invoke your function.",
+  "title": "Require IAM authentication on Lambda function URLs",
+  "attacker": {
+    "type": "internet",
+    "label": "Anonymous caller"
+  },
+  "gate": {
+    "label": "Lambda AuthType"
+  },
+  "target": {
+    "label": "Lambda function"
+  },
+  "attack_label": "HTTPS invocation",
+  "risk_callout": "Anyone on the internet can invoke your function directly without credentials.",
+  "control_callout": "Setting AWS_IAM ensures only authorized IAM principals can invoke the URL.",
+  "code_diff": [
+    "- authorization_type = \"NONE\"",
+    "+ authorization_type = \"AWS_IAM\""
+  ],
+  "myth": "Unlisted Lambda function URLs are secure enough without authentication.",
+  "fact": "Any public HTTP endpoint can be discovered, probed, and invoked by unauthorized callers.",
+  "layout": "myth"
+}
