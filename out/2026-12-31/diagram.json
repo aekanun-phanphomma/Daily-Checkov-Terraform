@@ -1,0 +1,34 @@
+{
+  "headline": "Disable public network access on Web Apps",
+  "headline_accent": "Disable public",
+  "sub": "Keeping public network access enabled lets anyone on the internet reach your app directly.",
+  "title": "Disable public access on Azure Web App",
+  "attacker": {
+    "type": "internet",
+    "label": "Anonymous internet"
+  },
+  "gate": {
+    "label": "Public network switch"
+  },
+  "target": {
+    "label": "Azure Web App"
+  },
+  "attack_label": "HTTPS requests",
+  "risk_callout": "Enabling public network access exposes the web app directly to the public internet.",
+  "control_callout": "Setting public_network_access_enabled to false restricts app entry to private endpoints.",
+  "code_diff": [
+    "- public_network_access_enabled = true",
+    "+ public_network_access_enabled = false"
+  ],
+  "value_table": [
+    {
+      "value": "true",
+      "result": "FAIL"
+    },
+    {
+      "value": "false",
+      "result": "PASS"
+    }
+  ],
+  "layout": "inside"
+}

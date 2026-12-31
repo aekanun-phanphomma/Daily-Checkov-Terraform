@@ -1,0 +1,32 @@
+{
+  "rule": {
+    "id": "CKV_AZURE_222",
+    "cloud": "azure",
+    "resource": "azurerm_linux_web_app",
+    "priority": "P1",
+    "topic": "public-exposure",
+    "enabled": true
+  },
+  "check_name": "Ensure that Azure Web App public network access is disabled",
+  "source_url": "https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/azure/AppServicePublicAccessDisabled.py",
+  "guideline_url": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/azure-policies/azure-networking-policies/azr-networking-63",
+  "format": "inside",
+  "layout": "inside",
+  "theme": "cartoon",
+  "series": 50,
+  "model": "gemini-3.5-flash",
+  "llm_calls": 2,
+  "repairs_used": 0,
+  "attempts": [
+    {
+      "call": "content",
+      "ok": true
+    },
+    {
+      "call": "diagram",
+      "ok": true
+    }
+  ],
+  "date": "2026-12-31",
+  "skipped_before": []
+}
