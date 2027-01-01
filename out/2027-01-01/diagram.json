@@ -1,0 +1,29 @@
+{
+  "headline": "Cloud SQL is wide open to 0.0.0.0/0.",
+  "headline_accent": "0.0.0.0/0.",
+  "sub": "Anyone on the public internet can attempt to connect to your database.",
+  "title": "Restrict Cloud SQL authorized networks",
+  "attacker": {
+    "type": "internet",
+    "label": "Internet scanner"
+  },
+  "gate": {
+    "label": "Authorized networks"
+  },
+  "target": {
+    "label": "Cloud SQL instance"
+  },
+  "attack_label": "PostgreSQL port",
+  "risk_callout": "Direct internet access exposes database logins to password spraying.",
+  "control_callout": "Limit authorized networks to trusted internal CIDR ranges.",
+  "steps": [
+    "A scanner detects the database port answering on the internet",
+    "Automated tooling sprays default and leaked database credentials",
+    "A valid login lets the attacker read and extract table data"
+  ],
+  "code_diff": [
+    "- value = \"0.0.0.0/0\"",
+    "+ value = \"10.0.0.0/16\""
+  ],
+  "layout": "path"
+}

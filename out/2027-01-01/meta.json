@@ -1,0 +1,32 @@
+{
+  "rule": {
+    "id": "CKV_GCP_11",
+    "cloud": "gcp",
+    "resource": "google_sql_database_instance",
+    "priority": "P1",
+    "topic": "network-ingress",
+    "enabled": true
+  },
+  "check_name": "Ensure that Cloud SQL database Instances are not open to the world",
+  "source_url": "https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/gcp/GoogleCloudSqlDatabasePubliclyAccessible.py",
+  "guideline_url": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-networking-policies/bc-gcp-networking-4",
+  "format": "timeline",
+  "layout": "path",
+  "theme": "cartoon",
+  "series": 51,
+  "model": "gemini-3.7-flash",
+  "llm_calls": 2,
+  "repairs_used": 0,
+  "attempts": [
+    {
+      "call": "content",
+      "ok": true
+    },
+    {
+      "call": "diagram",
+      "ok": true
+    }
+  ],
+  "date": "2027-01-01",
+  "skipped_before": []
+}

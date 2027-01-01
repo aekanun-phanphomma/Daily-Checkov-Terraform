@@ -406,6 +406,16 @@
       "headline": "Disable public network access on Web Apps",
       "linkedin": null,
       "facebook": "1487110336868749"
+    },
+    {
+      "date": "2027-01-01",
+      "check_id": "CKV_GCP_11",
+      "cloud": "gcp",
+      "format": "timeline",
+      "layout": "path",
+      "headline": "Cloud SQL is wide open to 0.0.0.0/0.",
+      "linkedin": null,
+      "facebook": null
     }
   ]
 }

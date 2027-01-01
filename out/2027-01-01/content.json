@@ -1,0 +1,10 @@
+{
+  "bad_tf": "resource \"google_sql_database_instance\" \"example\" {\n  name                = \"example-database\"\n  database_version    = \"POSTGRES_15\"\n  region              = \"us-central1\"\n  deletion_protection = false\n\n  settings {\n    tier = \"db-f1-micro\"\n    ip_configuration {\n      authorized_networks {\n        value = \"0.0.0.0/0\"\n      }\n    }\n  }\n}\n",
+  "good_tf": "resource \"google_sql_database_instance\" \"example\" {\n  name                = \"example-database\"\n  database_version    = \"POSTGRES_15\"\n  region              = \"us-central1\"\n  deletion_protection = false\n\n  settings {\n    tier = \"db-f1-micro\"\n    ip_configuration {\n      authorized_networks {\n        value = \"10.0.0.0/16\" # FIX: restrict authorized networks to trusted range\n      }\n    }\n  }\n}\n",
+  "why_it_matters": [
+    "Setting authorized networks to 0.0.0.0/0 exposes the database listener directly to the public internet.",
+    "Any external host can reach database ports to attempt brute-force password guessing or target engine vulnerabilities.",
+    "Restricting authorized networks to trusted IP ranges blocks arbitrary internet traffic from initiating database handshakes."
+  ],
+  "post_en": "You apply authorized_networks with value = \"0.0.0.0/0\" to your Cloud SQL instance.\nStep 1: An internet scanner discovers the open PostgreSQL port on the instance public IP.\nStep 2: The attacker launches automated password spraying against database accounts over TCP port 5432.\nStep 3: A compromised credential gives the attacker direct SQL shell access to query sensitive records.\nCKV_GCP_11 fails database instances that allow public ingress using zero-CIDR authorized networks.\nFix this by assigning authorized_networks value to a trusted corporate CIDR block or using private IP.\nDoes your deployment pipeline flag open database firewalls before infrastructure rolls out?"
+}

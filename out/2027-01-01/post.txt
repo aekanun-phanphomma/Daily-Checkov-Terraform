@@ -1,0 +1,15 @@
+You apply authorized_networks with value = "0.0.0.0/0" to your Cloud SQL instance.
+Step 1: An internet scanner discovers the open PostgreSQL port on the instance public IP.
+Step 2: The attacker launches automated password spraying against database accounts over TCP port 5432.
+Step 3: A compromised credential gives the attacker direct SQL shell access to query sensitive records.
+CKV_GCP_11 fails database instances that allow public ingress using zero-CIDR authorized networks.
+Fix this by assigning authorized_networks value to a trusted corporate CIDR block or using private IP.
+Does your deployment pipeline flag open database firewalls before infrastructure rolls out?
+
+Proof: both versions, verified with Checkov 3.3.29 (bad must FAIL, fix must PASS):
+https://github.com/aekanun-phanphomma/Daily-Checkov-Terraform/tree/main/out/2027-01-01
+
+Check source: https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/gcp/GoogleCloudSqlDatabasePubliclyAccessible.py
+Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-networking-policies/bc-gcp-networking-4
+
+#Terraform #Checkov #DevSecOps #IaC #GoogleCloud
