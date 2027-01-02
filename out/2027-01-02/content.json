@@ -1,0 +1,10 @@
+{
+  "bad_tf": "resource \"aws_instance\" \"example\" {\n  ami                         = \"ami-0c55b159cbfafe1f0\"\n  instance_type               = \"t3.micro\"\n  associate_public_ip_address = true\n}\n",
+  "good_tf": "resource \"aws_instance\" \"example\" {\n  ami                         = \"ami-0c55b159cbfafe1f0\"\n  instance_type               = \"t3.micro\"\n  associate_public_ip_address = false # FIX: disable public IP assignment on instance\n}\n",
+  "why_it_matters": [
+    "Assigning a public IP address exposes the EC2 instance directly to incoming internet traffic and automated port scans.",
+    "Any misconfiguration in security groups allows untrusted external actors to probe management ports like SSH or RDP directly.",
+    "Disabling public IP allocation keeps the instance routed strictly within private subnets, requiring secure bastions for access."
+  ],
+  "post_en": "A backend service pull request introduces associate_public_ip_address = true on our primary compute instance.\n\nI cannot approve this pull request with direct public IP assignment enabled on the instance.\n\nAssigning an internet-routable address places this virtual machine on the public edge. Any open management daemon or web service on this host becomes immediately reachable over TCP by internet scanners. Even if our security group rules are tight today, a single rule drift opens the server to external brute-force attempts and protocol exploits.\n\nIf you need administrative shell access, we should route through AWS Systems Manager Session Manager or an internal bastion host instead of exposing the network interface. Please update associate_public_ip_address to false and keep this instance isolated in a private subnet.\n\nRunning CKV_AWS_88 in your pull request pipeline catches this risk before review by failing instances with direct public IP allocations.\n\nTreat public IP allocation as an exceptional architecture decision rather than a routine networking flag."
+}

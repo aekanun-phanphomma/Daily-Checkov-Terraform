@@ -1,0 +1,26 @@
+{
+  "headline": "Keep this instance off the public internet.",
+  "headline_accent": "public internet",
+  "sub": "A direct IP invites scans from anyone online. Keep compute inside private subnets.",
+  "title": "Disable public IP on EC2 instance",
+  "attacker": {
+    "type": "internet",
+    "label": "Internet scanner"
+  },
+  "gate": {
+    "label": "Public IP assignment"
+  },
+  "target": {
+    "label": "EC2 instance"
+  },
+  "attack_label": "Direct internet routing",
+  "risk_callout": "Public IPs expose workloads to unsolicited scans and direct internet reachability.",
+  "control_callout": "Setting public IP assignment to false confines instances to private network paths.",
+  "code_diff": [
+    "- associate_public_ip_address = true",
+    "+ associate_public_ip_address = false"
+  ],
+  "bubble_bad": "A public IP lets anyone probe it. Can we drop this?",
+  "bubble_good": "No public IP assigned. Looks good to merge!",
+  "layout": "review"
+}

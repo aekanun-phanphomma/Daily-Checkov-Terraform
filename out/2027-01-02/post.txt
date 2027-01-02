@@ -1,0 +1,19 @@
+A backend service pull request introduces associate_public_ip_address = true on our primary compute instance.
+
+I cannot approve this pull request with direct public IP assignment enabled on the instance.
+
+Assigning an internet-routable address places this virtual machine on the public edge. Any open management daemon or web service on this host becomes immediately reachable over TCP by internet scanners. Even if our security group rules are tight today, a single rule drift opens the server to external brute-force attempts and protocol exploits.
+
+If you need administrative shell access, we should route through AWS Systems Manager Session Manager or an internal bastion host instead of exposing the network interface. Please update associate_public_ip_address to false and keep this instance isolated in a private subnet.
+
+Running CKV_AWS_88 in your pull request pipeline catches this risk before review by failing instances with direct public IP allocations.
+
+Treat public IP allocation as an exceptional architecture decision rather than a routine networking flag.
+
+Proof: both versions, verified with Checkov 3.3.29 (bad must FAIL, fix must PASS):
+https://github.com/aekanun-phanphomma/Daily-Checkov-Terraform/tree/main/out/2027-01-02
+
+Check source: https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/aws/EC2PublicIP.py
+Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/public-policies/public-12
+
+#Terraform #Checkov #DevSecOps #IaC #AWS

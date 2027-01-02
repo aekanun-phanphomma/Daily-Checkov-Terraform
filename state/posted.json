@@ -416,6 +416,16 @@
       "headline": "Cloud SQL is wide open to 0.0.0.0/0.",
       "linkedin": null,
       "facebook": "1437288375147426"
+    },
+    {
+      "date": "2027-01-02",
+      "check_id": "CKV_AWS_88",
+      "cloud": "aws",
+      "format": "review",
+      "layout": "review",
+      "headline": "Keep this instance off the public internet.",
+      "linkedin": null,
+      "facebook": null
     }
   ]
 }

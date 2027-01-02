@@ -1,0 +1,32 @@
+{
+  "rule": {
+    "id": "CKV_AWS_88",
+    "cloud": "aws",
+    "resource": "aws_instance",
+    "priority": "P1",
+    "topic": "public-exposure",
+    "enabled": true
+  },
+  "check_name": "EC2 instance should not have public IP.",
+  "source_url": "https://github.com/bridgecrewio/checkov/blob/main/checkov/terraform/checks/resource/aws/EC2PublicIP.py",
+  "guideline_url": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/public-policies/public-12",
+  "format": "review",
+  "layout": "review",
+  "theme": "cartoon",
+  "series": 52,
+  "model": "gemini-3.7-flash",
+  "llm_calls": 2,
+  "repairs_used": 0,
+  "attempts": [
+    {
+      "call": "content",
+      "ok": true
+    },
+    {
+      "call": "diagram",
+      "ok": true
+    }
+  ],
+  "date": "2027-01-02",
+  "skipped_before": []
+}
